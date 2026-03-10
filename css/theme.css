@@ -1,0 +1,75 @@
+/* ══════════════════════════════════════════════
+   SAAP DII — Shared Theme (Dark / Light)
+   ใส่ใน <head> ทุกหน้า: <link rel="stylesheet" href="../css/theme.css">
+══════════════════════════════════════════════ */
+
+/* ── Dark theme (default) ── */
+:root {
+  --gold:#D4A843;--gold-l:#F5C842;
+  --dark:#0F0A05;--dark2:#1A1208;--dark3:#241A0C;
+  --card:#1E1610;--card2:#2A1F12;
+  --text:#F5EDD8;--text2:#B8A882;--text3:#7A6845;
+  --red:#E53935;--green:#43A047;--green-l:#66BB6A;
+  --blue-l:#64B5F6;
+  --border:rgba(212,168,67,.2);--border2:rgba(212,168,67,.08);
+  --crimson:#C62828;--crimson-l:#EF9A9A;--crimson-dark:#8B0000;
+  --r:16px;--rs:10px;
+  --shadow:rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+
+/* ── Light theme ── */
+html[data-theme="light"] {
+  --gold:#B8860B;--gold-l:#DAA520;
+  --dark:#F5F0E8;--dark2:#EDE8DF;--dark3:#E0D8CC;
+  --card:#FFFFFF;--card2:#F7F3EC;
+  --text:#1A1208;--text2:#4A3F2E;--text3:#7A6845;
+  --red:#C62828;--green:#2E7D32;--green-l:#388E3C;
+  --blue-l:#1565C0;
+  --border:rgba(184,134,11,.25);--border2:rgba(184,134,11,.12);
+  --crimson:#B71C1C;--crimson-l:#C62828;--crimson-dark:#7F0000;
+  --shadow:rgba(0,0,0,.15);
+  color-scheme: light;
+}
+
+/* ── Theme toggle button ── */
+.theme-toggle {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  font-family: 'Noto Sans Thai', sans-serif;
+  font-weight: 600;
+  transition: all .18s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.theme-toggle:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ── Notification Banner — centered & aligned ── */
+#notifBanner {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-140px);
+  z-index: 9999;
+  pointer-events: none;
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1);
+  max-width: 340px;
+  width: calc(100vw - 32px);
+  border-radius: 16px;
+  padding: 14px 20px;
+  text-align: center;
+  box-shadow: 0 8px 32px var(--shadow);
+}
+#notifBanner.show {
+  transform: translateX(-50%) translateY(0);
+}

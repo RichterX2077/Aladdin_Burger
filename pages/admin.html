@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Admin – SAAP DII</title>
+<link id="faviconLink" rel="icon" href="">
+<link rel="stylesheet" href="../css/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<!-- QR Code library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans Thai',sans-serif;background:var(--dark);color:var(--text);min-height:100vh}
+header{position:sticky;top:0;z-index:200;background:rgba(15,10,5,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);padding:0 20px}
+.header-top{display:flex;align-items:center;justify-content:space-between;height:54px}
+.logo{font-family:'Playfair Display',serif;font-size:19px;color:var(--gold);font-weight:800}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(67,160,71,.15);border:1px solid rgba(67,160,71,.3);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--green-l);font-weight:700}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green-l);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.admin-tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.admin-tabs::-webkit-scrollbar{display:none}
+.atab{flex-shrink:0;padding:11px 18px;border:none;background:transparent;color:var(--text3);font-family:'Noto Sans Thai',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap}
+.atab:hover{color:var(--text2)}
+.atab.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:700}
+.badge{background:var(--red);color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px}
+.tab-pane{display:none;padding:16px 20px 80px}
+.tab-pane.active{display:block}
+.filter-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px}
+.filter-strip::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Noto Sans Thai',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fbtn.active{background:var(--card2);border-color:var(--gold);color:var(--gold);font-weight:600}
+
+/* ══ LOGIN SCREEN ══ */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--dark);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Sans Thai', sans-serif;
+}
+.login-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 36px 28px 28px;
+  width: 92%; max-width: 360px;
+  text-align: center;
+  animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+.login-logo { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); font-weight: 800; margin-bottom: 4px; }
+.login-sub  { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+.login-label { display: block; font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; text-align: left; margin-bottom: 6px; }
+.login-input {
+  width: 100%; padding: 13px 16px; border-radius: 12px;
+  background: var(--dark2); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Noto Sans Thai', sans-serif;
+  font-size: 15px; margin-bottom: 14px; transition: border-color .15s;
+  box-sizing: border-box;
+}
+.login-input:focus { outline: none; border-color: var(--gold); }
+.login-btn {
+  width: 100%; padding: 14px; border-radius: 12px; border: none;
+  background: var(--gold); color: var(--dark);
+  font-family: 'Noto Sans Thai', sans-serif; font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .15s; margin-top: 4px;
+}
+.login-btn:hover { background: var(--gold-l); }
+.login-err { color: #EF5350; font-size: 13px; margin-top: 10px; min-height: 20px; }
+.login-hint { font-size: 11px; color: var(--text3); margin-top: 14px; }
+
+/* ══ SHOP LOGO ══ */
+.logo-area { display:flex; align-items:center; gap:10px; }
+.logo-img  { height:36px; max-width:140px; object-fit:contain; border-radius:6px; display:none; }
+.logo-img.show { display:block; }
+.logo-text { font-family:'Playfair Display',serif; font-size:19px; color:var(--gold); font-weight:800; }
+/* header logo ทั่วไป */
+.header-logo-wrap { display:flex; align-items:center; gap:10px; height:100%; }
+.header-logo-wrap img { height:34px; max-width:120px; object-fit:contain; border-radius:6px; }
+/* login logo */
+.login-logo-img { max-width:180px; max-height:80px; object-fit:contain; margin:0 auto 8px; display:block; border-radius:8px; }
+
+/* ORDER CARD */
+.order-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border2);padding:14px;margin-bottom:10px;transition:border-color .18s}
+.order-card:hover{border-color:var(--border)}
+.oc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.oc-id{font-size:15px;font-weight:700}
+.oc-meta{font-size:12px;color:var(--text2);margin-top:2px}
+.status-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.s-pending{background:rgba(230,81,0,.2);color:#FF8C42;border:1px solid rgba(230,81,0,.3)}
+.s-cooking{background:rgba(21,101,192,.2);color:var(--blue-l);border:1px solid rgba(21,101,192,.3)}
+.s-done{background:rgba(212,168,67,.2);color:var(--gold);border:1px solid rgba(212,168,67,.3)}
+.s-billing{background:rgba(123,31,162,.2);color:#CE93D8;border:1px solid rgba(123,31,162,.3)}
+.s-paid{background:rgba(80,80,80,.2);color:#888;border:1px solid rgba(80,80,80,.3)}
+.oc-items{margin-bottom:10px}
+.oc-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--text2)}
+.oc-row span:last-child{color:var(--text);font-weight:600}
+.oc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border2)}
+.oc-total{font-size:16px;font-weight:800;color:var(--gold)}
+.oc-time{font-size:11px;color:var(--text3)}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.action-btn{flex:1;padding:9px;border-radius:var(--rs);border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;font-size:13px;font-weight:700;transition:all .15s}
+.btn-approve{background:rgba(67,160,71,.2);color:var(--green-l);border:1px solid rgba(67,160,71,.3)}
+.btn-approve:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-reject{background:rgba(229,57,53,.15);color:#EF5350;border:1px solid rgba(229,57,53,.3)}
+.btn-reject:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-bill{background:rgba(123,31,162,.2);color:#CE93D8;border:1px solid rgba(123,31,162,.3)}
+.btn-bill:hover{background:#7B1FA2;color:#fff}
+.btn-paid{background:var(--gold);color:var(--dark)}
+.btn-paid:hover{background:var(--gold-l)}
+.btn-receipt{background:rgba(212,168,67,.15);color:var(--gold);border:1px solid rgba(212,168,67,.3)}
+.btn-receipt:hover{background:rgba(212,168,67,.3)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border2);padding:16px}
+.stat-icon{font-size:22px;margin-bottom:8px}
+.stat-val{font-size:24px;font-weight:800;color:var(--gold)}
+.stat-label{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* MENU MGMT */
+.mgmt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mgmt-title{font-size:16px;font-weight:700}
+.btn-primary{padding:10px 18px;background:var(--gold);color:var(--dark);border:none;border-radius:var(--rs);font-family:'Noto Sans Thai',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-primary:hover{background:var(--gold-l)}
+.btn-outline{padding:9px 14px;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:var(--rs);font-family:'Noto Sans Thai',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.menu-row{background:var(--card);border-radius:var(--r);border:1px solid var(--border2);display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;transition:border-color .15s}
+.menu-row:hover{border-color:var(--border)}
+/* รูปภาพใน menu row */
+.mr-img{width:48px;height:48px;border-radius:10px;background:var(--card2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.mr-img img{width:100%;height:100%;object-fit:cover}
+.mr-info{flex:1}
+.mr-name{font-size:14px;font-weight:600}
+.mr-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.mr-price{font-size:14px;font-weight:800;color:var(--gold);margin-top:3px}
+.mr-stock{font-size:11px;font-weight:700;margin-top:2px}
+.mr-stock.ok{color:var(--green-l)}.mr-stock.low{color:#FFB74D}.mr-stock.out{color:var(--red)}
+.mr-actions{display:flex;flex-direction:column;gap:5px}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border2);background:var(--card2);color:var(--text2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+.icon-btn.del:hover{border-color:var(--red);color:var(--red)}
+
+/* CATEGORY & PROMO */
+.cat-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cat-pill{padding:6px 14px;border-radius:20px;background:var(--card);border:1px solid var(--border);font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.del-cat{color:var(--text3);cursor:pointer;font-size:14px;line-height:1;transition:color .15s}
+.del-cat:hover{color:var(--red)}
+.cat-stat-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2);font-size:14px}
+.promo-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border2);padding:14px;margin-bottom:10px}
+.promo-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.promo-name{font-size:15px;font-weight:700;margin-bottom:2px}
+.promo-desc-txt{font-size:12px;color:var(--text2);margin-bottom:3px}
+.promo-applies{font-size:11px;color:var(--text3)}
+.promo-disc{font-size:24px;font-weight:800;color:var(--red);margin-bottom:6px}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--card2);border:1px solid var(--border);cursor:pointer;position:relative;transition:all .2s;flex-shrink:0}
+.toggle.on{background:var(--green);border-color:var(--green)}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}
+.toggle.on::after{left:22px}
+
+/* SETTINGS TAB */
+.settings-section{background:var(--card);border-radius:var(--r);border:1px solid var(--border2);padding:16px;margin-bottom:14px}
+.settings-section h3{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.qr-preview{width:160px;height:160px;border-radius:12px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden}
+.qr-preview img{width:100%;height:100%;object-fit:contain}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--dark2);border-radius:20px;border:1px solid var(--border);width:92%;max-width:420px;max-height:92vh;overflow-y:auto;animation:popIn .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:18px 20px 14px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--dark2);z-index:5}
+.modal-title{font-size:18px;font-weight:700}
+.modal-body{padding:18px 20px}
+.modal-foot{padding:14px 20px 18px;border-top:1px solid var(--border2);display:flex;gap:8px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;padding:11px 13px;background:var(--card);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:'Noto Sans Thai',sans-serif;font-size:14px;transition:border-color .15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--gold)}
+.form-select option{background:var(--dark2)}
+.form-textarea{resize:vertical;min-height:72px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* IMAGE UPLOAD */
+.img-upload-area{
+  width:100%;height:130px;border:2px dashed var(--border);border-radius:var(--rs);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;background:var(--card);
+}
+.img-upload-area:hover{border-color:var(--gold);background:rgba(212,168,67,.05)}
+.img-upload-area img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.img-upload-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.img-upload-area:hover .img-upload-overlay{opacity:1}
+.img-upload-hint{font-size:13px;color:var(--text3);margin-top:6px}
+.img-clear-btn{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(229,57,53,.8);border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+
+/* EMOJI PICKER */
+.emoji-grid{display:flex;flex-wrap:wrap;gap:6px}
+.ep{width:36px;height:36px;border-radius:8px;background:var(--card);border:1px solid var(--border2);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ep.sel,.ep:hover{border-color:var(--gold);background:rgba(212,168,67,.1)}
+
+/* CHECKBOX */
+.chk-row{display:flex;align-items:center;gap:9px}
+.chk{width:20px;height:20px;border-radius:5px;background:var(--card);border:2px solid var(--border);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.chk.on{background:var(--gold);border-color:var(--gold)}
+.chk.on::after{content:'✓';color:var(--dark);font-size:12px;font-weight:800}
+
+/* ════════════════════════════════════════
+   RECEIPT MODAL  ★ NEW
+════════════════════════════════════════ */
+.receipt-modal{background:var(--dark2);border-radius:20px;border:1px solid var(--border);width:92%;max-width:380px;max-height:94vh;overflow-y:auto;animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+.receipt-paper{background:#fff;color:#111;border-radius:12px;margin:16px;padding:20px;font-family:'Noto Sans Thai',sans-serif}
+.receipt-logo{text-align:center;font-size:22px;font-weight:800;letter-spacing:1px;margin-bottom:4px}
+.receipt-sub{text-align:center;font-size:11px;color:#555;margin-bottom:12px;line-height:1.5}
+.receipt-divider{border:none;border-top:1px dashed #ccc;margin:10px 0}
+.receipt-table{width:100%;border-collapse:collapse;margin-bottom:8px}
+.receipt-table td{font-size:12px;padding:3px 0;vertical-align:top}
+.receipt-table td:last-child{text-align:right;font-weight:600}
+.receipt-total-row td{font-size:15px;font-weight:800;padding-top:6px;border-top:1px solid #ddd}
+.receipt-meta{font-size:11px;color:#777;margin-top:8px;line-height:1.7}
+.receipt-qr-section{text-align:center;margin-top:14px;padding-top:12px;border-top:1px dashed #ccc}
+.receipt-qr-title{font-size:13px;font-weight:700;margin-bottom:4px;color:#333}
+.receipt-qr-sub{font-size:11px;color:#777;margin-bottom:10px}
+#receiptQRCode{display:flex;justify-content:center;margin:8px 0}
+#receiptQRCode canvas,#receiptQRCode img{border-radius:8px}
+.upload-qr-preview{max-width:160px;max-height:160px;border-radius:8px;margin:0 auto;display:block}
+.receipt-actions{padding:12px 20px 20px;display:flex;gap:8px}
+
+/* TABLE QR CARD */
+.tbl-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border2);padding:14px;text-align:center;transition:border-color .18s}
+.tbl-card:hover{border-color:var(--border)}
+.tbl-name{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:10px}
+.tbl-qr{display:flex;justify-content:center;margin-bottom:10px}
+.tbl-qr canvas,.tbl-qr img{border-radius:8px;background:#fff;padding:6px}
+.tbl-actions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tbl-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:4px;vertical-align:middle}
+.tbl-status-dot.active{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+
+/* STATS improvements */
+.stats-grid-4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+@media(min-width:480px){.stats-grid-4{grid-template-columns:1fr 1fr 1fr 1fr}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:all .28s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.empty-txt{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <img id="loginLogoImg" src="" alt="" class="login-logo-img" style="display:none"><div class="login-logo" id="loginLogo">🍜 SAAP DII</div>
+    <div class="login-sub">Admin Panel</div>
+    <label class="login-label" for="loginUser">ชื่อผู้ใช้</label>
+    <input class="login-input" id="loginUser" type="text" placeholder="username" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    <label class="login-label" for="loginPass">รหัสผ่าน</label>
+    <input class="login-input" id="loginPass" type="password" placeholder="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">🔓 เข้าสู่ระบบ</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="login-hint">รหัสเริ่มต้น: admin / saap1234 (เปลี่ยนได้ในหน้าตั้งค่า)</div>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="header-logo-wrap"><img id="headerLogoImg" src="" alt="" style="display:none;height:34px;max-width:120px;object-fit:contain;border-radius:6px"><span class="logo" id="headerLogo">🍜 SAAP DII — Admin</span></div>
+    <div style="display:flex;align-items:center;gap:8px"><button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()">🌙 มืด</button><button class="theme-toggle" onclick="adminLogout()" style="color:#EF5350;border-color:rgba(239,83,80,.3)">🚪 ออก</button><div class="live-badge"><div class="live-dot"></div> LIVE</div></div>
+  </div>
+  <div class="admin-tabs">
+    <button class="atab active" onclick="switchTab('orders',this)">📋 ออร์เดอร์ <span class="badge" id="pendingBadge" style="display:none">0</span></button>
+    <button class="atab" onclick="switchTab('menus',this)">🍽️ เมนู</button>
+    <button class="atab" onclick="switchTab('categories',this)">📂 หมวดหมู่</button>
+    <button class="atab" onclick="switchTab('promos',this)">🏷️ โปรโมชัน</button>
+    <button class="atab" onclick="switchTab('stats',this)">📊 สรุป</button>
+    <button class="atab" onclick="switchTab('tables',this)">🪑 โต๊ะ/QR</button>
+    <button class="atab" onclick="switchTab('archive',this)">📦 ประวัติ</button>
+    <button class="atab" onclick="switchTab('settings',this)">⚙️ ตั้งค่า</button>
+  </div>
+</header>
+
+<!-- ORDERS -->
+<div class="tab-pane active" id="tab-orders">
+  <div class="filter-strip" id="orderFilters">
+    <button class="fbtn active" onclick="filterOrders('all',this)">ทั้งหมด</button>
+    <button class="fbtn" onclick="filterOrders('pending',this)">⏳ รอยืนยัน</button>
+    <button class="fbtn" onclick="filterOrders('cooking',this)">🔥 กำลังทำ</button>
+    <button class="fbtn" onclick="filterOrders('done',this)">🍽️ พร้อมเสิร์ฟ</button>
+    <button class="fbtn" onclick="filterOrders('billing',this)">💳 รอชำระ</button>
+    <button class="fbtn" onclick="filterOrders('paid',this)">✔️ ชำระแล้ว</button>
+  </div>
+  <div id="orderList"></div>
+</div>
+
+<!-- MENUS -->
+<div class="tab-pane" id="tab-menus">
+  <div class="mgmt-head">
+    <span class="mgmt-title">เมนูทั้งหมด (<span id="menuCount">0</span>)</span>
+    <button class="btn-primary" onclick="openMenuModal()">+ เพิ่มเมนู</button>
+  </div>
+  <div id="menuList"></div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="tab-pane" id="tab-categories">
+  <div class="mgmt-head">
+    <span class="mgmt-title">หมวดหมู่</span>
+    <button class="btn-primary" onclick="openCatModal()">+ เพิ่ม</button>
+  </div>
+  <div class="cat-pills" id="catPills"></div>
+  <div style="font-size:12px;color:var(--text3);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">จำนวนเมนูต่อหมวด</div>
+  <div id="catStats"></div>
+</div>
+
+<!-- PROMOS -->
+<div class="tab-pane" id="tab-promos">
+  <div class="mgmt-head">
+    <span class="mgmt-title">โปรโมชัน</span>
+    <button class="btn-primary" onclick="openPromoModal()">+ เพิ่ม</button>
+  </div>
+  <div id="promoList"></div>
+</div>
+
+<!-- STATS -->
+<div class="tab-pane" id="tab-stats">
+  <div class="stats-grid" id="statsGrid"></div>
+  <div style="font-size:16px;font-weight:700;margin-bottom:12px">🏆 เมนูขายดี</div>
+  <div id="topMenus"></div>
+</div>
+
+<!-- TABLES / QR -->
+<div class="tab-pane" id="tab-tables">
+  <div class="mgmt-head">
+    <span class="mgmt-title">โต๊ะและ QR Code</span>
+    <button class="btn-primary" onclick="printAllQR()">🖨️ พิมพ์ทั้งหมด</button>
+  </div>
+  <div style="background:var(--card);border-radius:var(--r);border:1px solid var(--border2);padding:14px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:10px">⚙️ ตั้งค่าโต๊ะ</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <label class="form-label">จำนวนโต๊ะ</label>
+        <input class="form-input" id="tblCount" type="number" min="1" max="50" value="10" oninput="renderTableGrid()">
+      </div>
+      <div>
+        <label class="form-label">ชื่อนำหน้า (prefix)</label>
+        <input class="form-input" id="tblPrefix" value="A" maxlength="3" oninput="renderTableGrid()">
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label class="form-label">URL ฐาน (Base URL ของเว็บ)</label>
+      <input class="form-input" id="tblBaseUrl" placeholder="เช่น http://192.168.1.100/restaurant/pages/customer.html">
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">ถ้าว่างจะใช้ URL ปัจจุบันอัตโนมัติ</div>
+    </div>
+  </div>
+  <div id="tableGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px"></div>
+</div>
+
+
+<!-- ARCHIVE -->
+<div class="tab-pane" id="tab-archive">
+  <div class="mgmt-head" style="flex-wrap:wrap;gap:8px">
+    <span class="mgmt-title">📦 ประวัติออร์เดอร์</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-outline" onclick="archiveToday()" style="font-size:13px">🗄️ Archive วันนี้</button>
+      <button class="btn-outline" onclick="archiveAll()" style="font-size:13px;color:#EF9A9A;border-color:rgba(239,154,154,.4)">🗄️ Archive ทั้งหมด</button>
+    </div>
+  </div>
+  <div style="background:var(--card);border-radius:12px;border:1px solid var(--border2);padding:12px;margin-bottom:14px">
+    <div style="font-size:12px;font-weight:700;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">เลือกวันที่</div>
+    <div id="archiveDatePills" style="display:flex;flex-wrap:wrap;gap:6px">
+      <span style="font-size:13px;color:var(--text3)">ยังไม่มีข้อมูล</span>
+    </div>
+  </div>
+  <div id="archiveOrderList"><div class="empty"><div class="empty-icon">📦</div><div class="empty-txt">เลือกวันที่เพื่อดูประวัติ</div></div></div>
+</div>
+
+<!-- SETTINGS ★ NEW -->
+<div class="tab-pane" id="tab-settings">
+  <div class="settings-section">
+    <h3>🏪 ข้อมูลร้าน</h3>
+    <div class="form-group">
+      <label class="form-label">ชื่อร้าน</label>
+      <input class="form-input" id="sShopName" placeholder="SAAP DII">
+    </div>
+    <div class="form-group">
+      <label class="form-label">ที่อยู่ร้าน</label>
+      <textarea class="form-textarea" id="sAddress" placeholder="เลขที่ ถนน ตำบล อำเภอ จังหวัด" style="min-height:60px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">เลขผู้เสียภาษี</label>
+      <input class="form-input" id="sTaxId" placeholder="(ถ้ามี)">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">ค่าบริการ (%)</label>
+        <input class="form-input" id="sServiceRate" type="number" min="0" max="30" placeholder="7">
+      </div>
+    </div>
+  </div>
+
+
+  <div class="settings-section">
+    <h3>🖼️ โลโก้ร้าน</h3>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">จะแสดงแทนชื่อร้านในทุกหน้า + favicon แถบ browser</div>
+    <div class="img-upload-area" id="logoUploadArea" onclick="document.getElementById('logoFileInput').click()" style="height:100px">
+      <div id="logoUploadEmpty" style="text-align:center">
+        <div style="font-size:28px;margin-bottom:4px">🖼️</div>
+        <div style="font-size:13px;color:var(--text3)">คลิกเพื่ออัปโหลดโลโก้</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">PNG / JPG / SVG — แนะนำขนาด 200×60px</div>
+      </div>
+      <img id="logoPreviewImg" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px" alt="logo">
+      <div class="img-upload-overlay"><span style="color:#fff;font-size:12px">เปลี่ยนรูป</span></div>
+      <button id="clearLogoBtn" class="img-clear-btn" style="display:none" onclick="event.stopPropagation();clearLogoImage()">✕</button>
+    </div>
+    <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+  </div>
+
+  <div class="settings-section">
+    <h3>💳 PromptPay</h3>
+    <div class="form-group">
+      <label class="form-label">เบอร์โทร หรือ เลขบัญชี PromptPay</label>
+      <input class="form-input" id="sPromptpayId" placeholder="เช่น 0812345678">
+    </div>
+    <div class="form-group">
+      <label class="form-label">ชื่อบัญชี</label>
+      <input class="form-input" id="sPromptpayName" placeholder="เช่น ร้านอาหาร SAAP DII">
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px">QR PromptPay จะถูกสร้างอัตโนมัติจากเบอร์/เลขบัญชีที่กรอก</div>
+  </div>
+
+  <div class="settings-section">
+    <h3>🖼️ QR รูปภาพ (อัปโหลดเอง)</h3>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">ถ้าอัปโหลดรูป QR จะใช้รูปนี้แทน PromptPay อัตโนมัติ</div>
+    <div class="img-upload-area" id="qrUploadArea" onclick="document.getElementById('qrFileInput').click()">
+      <div id="qrUploadEmpty" style="text-align:center">
+        <div style="font-size:32px;margin-bottom:6px">📷</div>
+        <div style="font-size:13px;color:var(--text3)">คลิกเพื่ออัปโหลด QR</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">PNG / JPG</div>
+      </div>
+      <img id="qrPreviewImg" style="display:none" alt="QR">
+      <div class="img-upload-overlay">
+        <div style="font-size:13px;color:#fff">🔄 เปลี่ยนรูป</div>
+      </div>
+    </div>
+    <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="handleQRUpload(event)">
+    <button class="btn-outline" style="width:100%;margin-top:8px" id="clearQRBtn" onclick="clearQRImage()" style="display:none">🗑️ ลบรูป QR</button>
+  </div>
+
+  <button class="btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+</div>
+
+<!-- ═══════ MODALS ═══════ -->
+
+<!-- Menu Modal -->
+<div class="modal-overlay" id="menuModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="menuModalTitle">เพิ่มเมนู</span>
+      <button class="icon-btn" onclick="closeMenuModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- รูปภาพเมนู ★ NEW -->
+      <div class="form-group">
+        <label class="form-label">รูปภาพเมนู</label>
+        <div class="img-upload-area" id="menuImgArea" onclick="document.getElementById('menuImgInput').click()">
+          <div id="menuImgEmpty" style="text-align:center">
+            <div style="font-size:28px;margin-bottom:4px">📷</div>
+            <div class="img-upload-hint">คลิกเพื่ออัปโหลดรูป</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">PNG / JPG (แนะนำ 400×300)</div>
+          </div>
+          <img id="menuImgPreview" style="display:none" alt="preview">
+          <div class="img-upload-overlay"><div style="font-size:13px;color:#fff">🔄 เปลี่ยนรูป</div></div>
+          <button class="img-clear-btn" id="menuImgClear" style="display:none" onclick="event.stopPropagation();clearMenuImg()">✕</button>
+        </div>
+        <input type="file" id="menuImgInput" accept="image/*" style="display:none" onchange="handleMenuImg(event)">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ไอคอน (ใช้แทนรูปเมื่อไม่มีภาพ)</label>
+        <div class="emoji-grid" id="menuEmojiGrid"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ชื่อเมนู *</label>
+        <input class="form-input" id="mName" placeholder="เช่น ข้าวผัดกระเพรา">
+      </div>
+      <div class="form-group">
+        <label class="form-label">รายละเอียด</label>
+        <textarea class="form-textarea" id="mDesc" placeholder="บรรยายสั้นๆ..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">ราคา (฿) *</label>
+          <input class="form-input" id="mPrice" type="number" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">หมวดหมู่</label>
+          <select class="form-select" id="mCat"></select>
+        </div>
+      </div>
+
+      <!-- จำนวนสต็อก ★ NEW -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">จำนวนสินค้า</label>
+          <input class="form-input" id="mStock" type="number" min="-1" placeholder="-1 = ไม่จำกัด">
+        </div>
+        <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end">
+          <div style="font-size:11px;color:var(--text3);padding:0 2px">
+            -1 = ไม่จำกัด<br>
+            0 = หมดแล้ว<br>
+            1+ = ระบุจำนวน
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="chk-row">
+          <div class="chk" id="chkPopular" onclick="toggleChk('chkPopular')"></div>
+          <span style="font-size:14px">⭐ เมนูยอดฮิต / แนะนำ</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="chk-row">
+          <div class="chk on" id="chkAvail" onclick="toggleChk('chkAvail')"><span style="color:var(--dark);font-size:12px;font-weight:800">✓</span></div>
+          <span style="font-size:14px">✅ พร้อมจำหน่าย</span>
+        </div>
+      </div>
+
+      <!-- ════ OPTION GROUPS ════ -->
+      <div class="form-group" style="margin-top:4px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <label class="form-label" style="margin:0">🎛️ ตัวเลือกเพิ่มเติม <span style="font-size:11px;color:var(--text3);font-weight:400">(ไม่บังคับ)</span></label>
+          <button class="btn-outline" style="font-size:12px;padding:5px 12px" onclick="addOptionGroup()">+ เพิ่มตัวเลือก</button>
+        </div>
+        <div id="optionGroupsContainer"></div>
+      </div>
+
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" style="flex:1" onclick="closeMenuModal()">ยกเลิก</button>
+      <button class="btn-primary" style="flex:2" onclick="saveMenu()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Modal -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal" style="max-width:320px">
+    <div class="modal-head">
+      <span class="modal-title">เพิ่มหมวดหมู่</span>
+      <button class="icon-btn" onclick="closeCatModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">ไอคอน</label>
+        <div class="emoji-grid" id="catEmojiGrid"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ชื่อหมวดหมู่ *</label>
+        <input class="form-input" id="cName" placeholder="เช่น อาหารจานเดียว">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" style="flex:1" onclick="closeCatModal()">ยกเลิก</button>
+      <button class="btn-primary" style="flex:2" onclick="saveCategory()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Promo Modal -->
+<div class="modal-overlay" id="promoModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">เพิ่มโปรโมชัน</span>
+      <button class="icon-btn" onclick="closePromoModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">ชื่อโปรโมชัน *</label>
+        <input class="form-input" id="pName" placeholder="เช่น Happy Hour">
+      </div>
+      <div class="form-group">
+        <label class="form-label">รายละเอียด</label>
+        <input class="form-input" id="pDesc" placeholder="เช่น ส่วนลดเครื่องดื่ม">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">ส่วนลด (%) *</label>
+          <input class="form-input" id="pDiscount" type="number" min="1" max="99" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">ใช้กับ</label>
+          <select class="form-select" id="pCat"><option value="all">🍽️ ทุกเมนู</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" style="flex:1" onclick="closePromoModal()">ยกเลิก</button>
+      <button class="btn-primary" style="flex:2" onclick="savePromo()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ★ RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="receipt-modal">
+    <div class="modal-head" style="background:var(--dark2)">
+      <span class="modal-title">🧾 ใบเสร็จ</span>
+      <button class="icon-btn" onclick="closeReceipt()">✕</button>
+    </div>
+
+    <!-- กระดาษใบเสร็จ -->
+    <div class="receipt-paper" id="receiptPaper">
+      <div class="receipt-logo" id="rShopName">SAAP DII</div>
+      <div class="receipt-sub" id="rShopSub"></div>
+      <hr class="receipt-divider">
+      <div class="receipt-meta" id="rMeta"></div>
+      <hr class="receipt-divider">
+      <table class="receipt-table" id="rItemsTable"></table>
+      <hr class="receipt-divider">
+      <div class="receipt-meta" id="rNote"></div>
+
+      <!-- QR จ่ายเงิน -->
+      <div class="receipt-qr-section" id="receiptQRSection" style="display:none">
+        <div class="receipt-qr-title">📱 สแกน QR เพื่อชำระเงิน</div>
+        <div class="receipt-qr-sub" id="rQRSub">PromptPay</div>
+        <div id="receiptQRCode"></div>
+        <img id="receiptUploadedQR" class="upload-qr-preview" style="display:none" alt="QR">
+        <div style="font-size:12px;color:#888;margin-top:6px" id="rAccountName"></div>
+      </div>
+
+      <div style="text-align:center;font-size:11px;color:#aaa;margin-top:14px">ขอบคุณที่ใช้บริการ 🙏</div>
+    </div>
+
+    <div class="receipt-actions">
+      <button class="btn-outline" style="flex:1" onclick="closeReceipt()">ปิด</button>
+      <button class="btn-primary" style="flex:2" onclick="printReceipt()">🖨️ พิมพ์ใบเสร็จ</button>
+    </div>
+  </div>
+</div>
+
+<div id="notifBanner"></div>
+<div class="toast" id="toast"></div>
+
+<script src="../js/api.js"></script>
+<script>
+/* ─── CONFIG ─────────────────────────────────────────────── */
+const MENU_EMOJIS = ['🍔','🍜','🍛','🍲','🥗','🍖','🍗','🦐','🥩','🍱','🍤','🍚','🥘','🍝','🥟','🍣','🐟','🍹','🧃','☕','🍰','🍦','🥤','🔥','🧆'];
+const CAT_EMOJIS  = ['🍔','🍽️','🍜','🥗','🍖','🦞','🍱','🥤','🍰','🔥','⭐','🍣','🥘'];
+
+/* ─── STATE ─────────────────────────────────────────────── */
+let orderFilter   = 'all';
+let editingMenuId = null;
+let selMenuEmoji  = '🍜';
+let selCatEmoji   = '🍽️';
+let menuImgData   = '';
+let menuOptions   = [];   // option groups ชั่วคราวตอนเปิด modal
+
+
+
+/* ══ LOGIN ══ */
+const _ADMIN_DEFAULT = { user: 'admin', pass: 'saap1234' };
+
+function _getAdminCreds() {
+  try {
+    const s = localStorage.getItem('saap_admin_creds');
+    return s ? JSON.parse(s) : _ADMIN_DEFAULT;
+  } catch(e) { return _ADMIN_DEFAULT; }
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const c = _getAdminCreds();
+  if (u === c.user && p === c.pass) {
+    sessionStorage.setItem('saap_admin_ok', '1');
+    document.getElementById('loginScreen').style.display = 'none';
+    init();
+  } else {
+    const err = document.getElementById('loginErr');
+    err.textContent = '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+    document.getElementById('loginPass').value = '';
+    setTimeout(() => { err.textContent = ''; }, 3000);
+  }
+}
+
+function _checkLogin() {
+  if (sessionStorage.getItem('saap_admin_ok') === '1') {
+    document.getElementById('loginScreen').style.display = 'none';
+    return true;
+  }
+  // แสดง login screen แทน init
+  return false;
+}
+
+function adminLogout() {
+  sessionStorage.removeItem('saap_admin_ok');
+  location.reload();
+}
+
+/* ── เปลี่ยนรหัสผ่าน Admin ── */
+function saveAdminCreds() {
+  const u = document.getElementById('sAdminUser').value.trim();
+  const p = document.getElementById('sAdminPass').value;
+  const p2 = document.getElementById('sAdminPass2').value;
+  if (!u) { toast('⚠️ กรอกชื่อผู้ใช้ด้วย'); return; }
+  if (p.length < 4) { toast('⚠️ รหัสผ่านอย่างน้อย 4 ตัว'); return; }
+  if (p !== p2) { toast('⚠️ รหัสผ่านไม่ตรงกัน'); return; }
+  localStorage.setItem('saap_admin_creds', JSON.stringify({ user: u, pass: p }));
+  document.getElementById('sAdminPass').value = '';
+  document.getElementById('sAdminPass2').value = '';
+  toast('✅ เปลี่ยนรหัสผ่านแล้ว');
+}
+
+/* ── Theme ── */
+function _applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.innerHTML = t === 'light' ? '🌙 มืด' : '☀️ สว่าง';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('saap_theme', next);
+  _applyTheme(next);
+}
+(function(){ _applyTheme(localStorage.getItem('saap_theme') || 'dark'); })();
+
+/* ── Notification Banner ── */
+function showBanner(title, sub, color) {
+  const pal = { gold:['rgba(212,168,67,.97)','#0F0A05'], green:['rgba(46,125,50,.97)','#fff'], red:['rgba(183,28,28,.97)','#fff'], purple:['rgba(106,27,154,.97)','#fff'], gray:['rgba(50,50,50,.97)','#ccc'] };
+  const [bg, fg] = pal[color] || pal.gold;
+  const el = document.getElementById('notifBanner');
+  el.style.background = bg; el.style.color = fg;
+  el.innerHTML = '<div style="font-size:15px;font-weight:800;margin-bottom:2px">' + title + '</div><div style="font-size:12px;opacity:.88">' + sub + '</div>';
+  el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3800);
+}
+
+/* ── Archive ── */
+let _archiveSelectedDate = null;
+
+async function renderArchive() {
+  const result = await API.getArchive();
+  const dates = result.dates || [];
+  const pillsEl = document.getElementById('archiveDatePills');
+  if (!dates.length) {
+    pillsEl.innerHTML = '<span style="font-size:13px;color:var(--text3)">ยังไม่มีข้อมูล Archive</span>';
+    document.getElementById('archiveOrderList').innerHTML = '<div class="empty"><div class="empty-icon">📦</div><div class="empty-txt">ยังไม่มีประวัติ</div></div>';
+    return;
+  }
+  pillsEl.innerHTML = dates.map(d =>
+    '<button class="fbtn' + (d === _archiveSelectedDate ? ' active' : '') + '" onclick="loadArchiveDate(\'' + d + '\')">'
+    + d
+    + '<span onclick="event.stopPropagation();confirmDeleteArchiveDate(\'' + d + '\')" style="margin-left:6px;opacity:.6;font-size:12px">✕</span>'
+    + '</button>'
+  ).join('');
+  if (!_archiveSelectedDate && dates.length) loadArchiveDate(dates[0]);
+  else if (_archiveSelectedDate) loadArchiveDate(_archiveSelectedDate);
+}
+
+async function loadArchiveDate(date) {
+  _archiveSelectedDate = date;
+  // update pill highlight
+  document.querySelectorAll('#archiveDatePills .fbtn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim().startsWith(date));
+  });
+  const result = await API.getArchive(date);
+  const orders = result.orders || [];
+  const el = document.getElementById('archiveOrderList');
+  if (!orders.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-txt">ไม่มีออร์เดอร์วันนี้</div></div>'; return; }
+  const revenue = orders.filter(o => o.status === 'paid').reduce((s,o) => s+o.total, 0);
+  el.innerHTML = '<div style="background:var(--card);border-radius:12px;border:1px solid var(--border2);padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">'
+    + '<div><div style="font-size:13px;color:var(--text3)">วันที่ ' + date + '</div>'
+    + '<div style="font-size:20px;font-weight:800;color:var(--gold)">฿' + revenue.toLocaleString() + '</div></div>'
+    + '<div style="text-align:right"><div style="font-size:12px;color:var(--text3)">' + orders.length + ' ออร์เดอร์</div>'
+    + '<button class="btn-outline" style="font-size:12px;padding:5px 12px;margin-top:6px;color:#EF9A9A;border-color:rgba(239,154,154,.4)" onclick="confirmDeleteArchiveDate(\'' + date + '\')">🗑️ ลบวันนี้</button></div>'
+    + '</div>'
+    + orders.map(o => {
+        const itemsHtml = (o.items||[]).map(i => '<div class="oc-row"><span>' + i.emoji + ' ' + i.name + ' ×' + i.qty + '</span><span>฿' + (i.price*i.qty) + '</span></div>').join('');
+        return '<div class="order-card" style="opacity:.85">'
+          + '<div class="oc-head"><div><div class="oc-id">' + o.id + '</div><div class="oc-meta">📍 โต๊ะ ' + (o.table||o.tbl||'-') + ' · 🕐 ' + (o.time||'-') + '</div></div>'
+          + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'
+          + '<span class="status-badge s-paid">✔️ ชำระแล้ว</span>'
+          + '<button class="icon-btn del" style="width:auto;padding:2px 8px;font-size:11px" onclick="confirmDeleteArchiveOrder(\'' + o.id + '\')">🗑️ ลบ</button>'
+          + '</div></div>'
+          + '<div class="oc-items">' + itemsHtml + '</div>'
+          + '<div class="oc-foot"><span class="oc-total">฿' + o.total + '</span><span class="oc-time">' + (o.items||[]).reduce((s,i)=>s+i.qty,0) + ' รายการ</span></div>'
+          + '</div>';
+      }).join('');
+}
+
+async function archiveToday() {
+  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+  const r = await API.archiveOrders(today);
+  toast('🗄️ Archive วันนี้: ' + (r.archived||0) + ' ออร์เดอร์');
+  renderArchive();
+}
+
+async function archiveAll() {
+  if (!confirm('Archive ออร์เดอร์ที่ชำระแล้วทั้งหมด และลบออกจากรายการปัจจุบัน?')) return;
+  const r = await API.archiveOrders('all');
+  toast('🗄️ Archive ทั้งหมด: ' + (r.archived||0) + ' ออร์เดอร์');
+  renderOrders(); renderArchive();
+}
+
+async function confirmDeleteArchiveDate(date) {
+  if (!confirm('ลบประวัติทั้งหมดของวัน ' + date + ' ?')) return;
+  await API.deleteArchiveDate(date);
+  if (_archiveSelectedDate === date) _archiveSelectedDate = null;
+  toast('🗑️ ลบประวัติวัน ' + date + ' แล้ว');
+  renderArchive();
+}
+
+async function confirmDeleteArchiveOrder(id) {
+  if (!confirm('ลบออร์เดอร์ ' + id + ' ออกจากประวัติ?')) return;
+  await API.deleteArchiveOrder(id);
+  toast('🗑️ ลบออร์เดอร์ ' + id + ' แล้ว');
+  if (_archiveSelectedDate) loadArchiveDate(_archiveSelectedDate);
+}
+
+/* ── Auto archive at midnight ── */
+function _scheduleAutoArchive() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(24, 0, 5, 0); // 00:00:05 วันถัดไป
+  const ms = next - now;
+  setTimeout(async () => {
+    const today = new Date().toLocaleDateString('en-CA');
+    // archive ออร์เดอร์ paid ของเมื่อวาน (yesterday)
+    const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('en-CA');
+    await API.archiveOrders(yesterday);
+    _scheduleAutoArchive(); // schedule ครั้งต่อไป
+  }, ms);
+}
+
+/* ─── INIT ──────────────────────────────────────────────── */
+async function init() {
+  if (!_checkLogin()) return;
+  await loadSettings(); // โหลด logo + ชื่อร้านก่อนเสมอ
+  await renderOrders();
+  await updateBadges();
+  setInterval(async () => { await renderOrders(); await updateBadges(); }, 5000);
+  _scheduleAutoArchive();
+}
+
+/* ─── TABS ──────────────────────────────────────────────── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  ({orders:renderOrders, menus:renderMenus, categories:renderCategories, promos:renderPromos,
+    stats:renderStats, settings:loadSettings, tables:renderTables, archive:renderArchive})[name]?.();
+}
+
+/* ─── ORDERS ────────────────────────────────────────────── */
+function filterOrders(f, btn) {
+  orderFilter = f;
+  document.querySelectorAll('#orderFilters .fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); renderOrders();
+}
+
+async function renderOrders() {
+  let orders = await API.getOrders();
+  if (orderFilter !== 'all') orders = orders.filter(o => o.status === orderFilter);
+  const el = document.getElementById('orderList');
+  if (!orders.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-txt">ไม่มีออร์เดอร์</div></div>`; return; }
+  const sLabel = {pending:'⏳ รอยืนยัน',cooking:'🔥 กำลังทำ',done:'🍽️ พร้อมเสิร์ฟ',billing:'💳 รอชำระ',paid:'✔️ ชำระแล้ว'};
+  const sCls   = {pending:'s-pending',cooking:'s-cooking',done:'s-done',billing:'s-billing',paid:'s-paid'};
+  el.innerHTML = orders.map(o => {
+    let actions = '';
+    if (o.status==='pending') actions = `<div class="btn-row"><button class="action-btn btn-approve" onclick="approveOrder('${o.id}')">✅ อนุมัติ → ครัว</button><button class="action-btn btn-reject" onclick="rejectOrder('${o.id}')">✕ ปฏิเสธ</button></div>`;
+    if (o.status==='done')    actions = `<div class="btn-row"><button class="action-btn btn-receipt" onclick="openReceipt('${o.id}')">🧾 ดูใบเสร็จ</button><button class="action-btn btn-bill" onclick="setStatus('${o.id}','billing')">💳 ออกบิล</button></div>`;
+    if (o.status==='billing') actions = `<div class="btn-row"><button class="action-btn btn-receipt" onclick="openReceipt('${o.id}')">🧾 ใบเสร็จ</button><button class="action-btn btn-paid" onclick="setStatus('${o.id}','paid')">✅ รับชำระแล้ว</button></div>`;
+    if (o.status==='paid')    actions = `<div class="btn-row"><button class="action-btn btn-receipt" onclick="openReceipt('${o.id}')">🧾 ใบเสร็จ</button></div>`;
+    return `
+    <div class="order-card">
+      <div class="oc-head">
+        <div><div class="oc-id">${o.id}</div><div class="oc-meta">📍 โต๊ะ ${o.table} · 🕐 ${o.time}</div></div>
+        <span class="status-badge ${sCls[o.status]}">${sLabel[o.status]}</span>
+      </div>
+      <div class="oc-items">
+        ${o.items.map(i=>`<div class="oc-row"><span>${i.emoji} ${i.name} ×${i.qty}</span><span>฿${i.price*i.qty}</span></div>`).join('')}
+        ${o.note?`<div class="oc-row" style="color:var(--text3)"><span>📝 ${o.note}</span></div>`:''}
+      </div>
+      <div class="oc-foot"><span class="oc-total">฿${o.total}</span><span class="oc-time">${o.items.reduce((s,i)=>s+i.qty,0)} รายการ</span></div>
+      ${actions}
+    </div>`;
+  }).join('');
+  await updateBadges();
+}
+
+async function approveOrder(id) { await API.approveOrder(id); renderOrders(); toast('✅ ส่งออร์เดอร์ไปครัวแล้ว!'); }
+async function rejectOrder(id)  { await API.rejectOrder(id);  renderOrders(); toast('✕ ปฏิเสธออร์เดอร์แล้ว'); }
+async function setStatus(id,s)  { await API.setOrderStatus(id,s); renderOrders(); toast(s==='billing'?'💳 ออกบิลแล้ว':'✅ รับชำระแล้ว!'); }
+
+async function updateBadges() {
+  const orders = await API.getOrders();
+  const n = orders.filter(o=>o.status==='pending').length;
+  const b = document.getElementById('pendingBadge'); b.textContent=n; b.style.display=n?'inline':'none';
+}
+
+/* ─── RECEIPT ────────────────────────────────────────────── */
+async function openReceipt(orderId) {
+  const orders = await API.getOrders();
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  const s = await API.getSettings();
+
+  document.getElementById('rShopName').textContent = s.shopName || 'SAAP DII';
+  let sub2 = '';
+  if (s.address) sub2 += s.address + '\n';
+  if (s.taxId)   sub2 += 'เลขผู้เสียภาษี: ' + s.taxId + '\n';
+  document.getElementById('rShopSub').style.whiteSpace = 'pre-line';
+  document.getElementById('rShopSub').textContent = sub2.trim();
+  document.getElementById('rMeta').innerHTML = `ออร์เดอร์: <b>${o.id}</b><br>โต๊ะ: <b>${o.table}</b><br>วันที่: ${o.date||''} ${o.time}`;
+
+  let rows = o.items.map(i => `<tr><td>${i.emoji} ${i.name}</td><td style="text-align:center;padding:3px 8px">×${i.qty}</td><td style="text-align:right">฿${i.price}</td><td>฿${i.price*i.qty}</td></tr>`).join('');
+  rows += `<tr><td colspan="3" style="color:#666;font-size:11px">ราคาอาหาร</td><td>฿${o.subtotal}</td></tr>`;
+  rows += `<tr><td colspan="3" style="color:#666;font-size:11px">ค่าบริการ (${s.serviceRate != null ? s.serviceRate : 7}%)</td><td>฿${o.service}</td></tr>`;
+  rows += `<tr class="receipt-total-row"><td colspan="3"><b>รวมทั้งหมด</b></td><td><b>฿${o.total}</b></td></tr>`;
+  document.getElementById('rItemsTable').innerHTML = rows;
+  document.getElementById('rNote').innerHTML = o.note ? `📝 หมายเหตุ: ${o.note}` : '';
+
+  const qrSection = document.getElementById('receiptQRSection');
+  const qrContainer = document.getElementById('receiptQRCode');
+  const uploadedQR  = document.getElementById('receiptUploadedQR');
+  qrContainer.innerHTML = ''; uploadedQR.style.display = 'none';
+
+  if (s.qrImageData) {
+    qrSection.style.display = 'block';
+    uploadedQR.src = s.qrImageData; uploadedQR.style.display = 'block';
+    document.getElementById('rQRSub').textContent = s.promptpayName || 'QR Payment';
+    document.getElementById('rAccountName').textContent = s.promptpayName ? `(${s.promptpayName})` : '';
+  } else if (s.promptpayId) {
+    const payload = API.generatePromptPayPayload(o.total, s);
+    if (payload) {
+      qrSection.style.display = 'block';
+      document.getElementById('rQRSub').textContent = 'PromptPay · ' + s.promptpayId;
+      document.getElementById('rAccountName').textContent = s.promptpayName ? `(${s.promptpayName})` : '';
+      try { new QRCode(qrContainer, { text: payload, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M }); }
+      catch(e) { qrContainer.innerHTML = `<div style="font-size:11px;color:#999">ไม่สามารถสร้าง QR ได้</div>`; }
+    } else { qrSection.style.display = 'none'; }
+  } else { qrSection.style.display = 'none'; }
+
+  document.getElementById('receiptModal').classList.add('open');
+}
+
+function closeReceipt() { document.getElementById('receiptModal').classList.remove('open'); }
+
+function printReceipt() {
+  const paper = document.getElementById('receiptPaper');
+  const win = window.open('','_blank','width=400,height=700');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <link rel="stylesheet" href="../css/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans Thai',sans-serif;padding:20px;color:#111}
+    table{width:100%;border-collapse:collapse}td{font-size:12px;padding:3px 0;vertical-align:top}
+    .receipt-total-row td{font-size:15px;font-weight:800;padding-top:6px;border-top:1px solid #ddd}
+    @media print{body{margin:0;padding:10px}}</style></head><body>${paper.innerHTML}</body></html>`);
+  win.document.close(); setTimeout(()=>win.print(),600);
+}
+
+/* ─── MENUS ─────────────────────────────────────────────── */
+async function renderMenus() {
+  const menus = await API.getMenus();
+  const cats  = await API.getCategories();
+  document.getElementById('menuCount').textContent = menus.length;
+  const el = document.getElementById('menuList');
+  if (!menus.length) { el.innerHTML=`<div class="empty"><div class="empty-icon">🍽️</div><div class="empty-txt">ยังไม่มีเมนู</div></div>`; return; }
+  el.innerHTML = menus.map(m => {
+    const cat = cats.find(c=>c.id===m.cat);
+    const imgHtml = m.image ? `<div class="mr-img"><img src="${m.image}" alt="${m.name}"></div>` : `<div class="mr-img">${m.emoji}</div>`;
+    const stockLabel = m.stock===-1 ? `<span class="mr-stock ok">∞ ไม่จำกัด</span>`
+      : m.stock===0 ? `<span class="mr-stock out">❌ หมด</span>`
+      : m.stock<=5  ? `<span class="mr-stock low">⚠️ เหลือ ${m.stock}</span>`
+      : `<span class="mr-stock ok">✅ ${m.stock} ชิ้น</span>`;
+    return `<div class="menu-row">
+      ${imgHtml}
+      <div class="mr-info">
+        <div class="mr-name">${m.name} ${m.popular?'⭐':''} ${!m.available?'<span style="color:var(--red);font-size:11px">(ไม่พร้อม)</span>':''}</div>
+        <div class="mr-sub">${cat?cat.emoji+' '+cat.name:'–'} · ขาย ${m.sold} ออร์เดอร์</div>
+        <div class="mr-price">฿${m.price}</div>
+        ${stockLabel}
+      </div>
+      <div class="mr-actions">
+        <button class="icon-btn" onclick="openMenuModal('${m.id}')" title="แก้ไข">✏️</button>
+        <button class="icon-btn" onclick="togglePop('${m.id}')">${m.popular?'⭐':'☆'}</button>
+        <button class="icon-btn del" onclick="deleteMenu('${m.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function openMenuModal(id=null) {
+  editingMenuId = id; menuImgData = '';
+  document.getElementById('menuModalTitle').textContent = id ? 'แก้ไขเมนู' : 'เพิ่มเมนู';
+  const epg = document.getElementById('menuEmojiGrid');
+  epg.innerHTML = MENU_EMOJIS.map(e=>`<div class="ep" onclick="selEmoji('menu','${e}',this)">${e}</div>`).join('');
+  const cats = await API.getCategories();
+  const sel  = document.getElementById('mCat');
+  sel.innerHTML = cats.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+  if (id) {
+    const menus = await API.getMenus();
+    const m = menus.find(x=>x.id===id);
+    document.getElementById('mName').value  = m.name;
+    document.getElementById('mDesc').value  = m.desc||'';
+    document.getElementById('mPrice').value = m.price;
+    document.getElementById('mStock').value = m.stock ?? -1;
+    sel.value = m.cat; selMenuEmoji = m.emoji;
+    epg.querySelectorAll('.ep').forEach(ep=>ep.classList.toggle('sel',ep.textContent===m.emoji));
+    setChk('chkPopular',m.popular); setChk('chkAvail',m.available);
+    if (m.image) {
+      menuImgData = m.image;
+      document.getElementById('menuImgPreview').src = m.image;
+      document.getElementById('menuImgPreview').style.display = 'block';
+      document.getElementById('menuImgEmpty').style.display   = 'none';
+      document.getElementById('menuImgClear').style.display   = 'flex';
+    } else clearMenuImg();
+    menuOptions = JSON.parse(JSON.stringify((m.options || []).map(g => ({
+      ...g,
+      choices: g.choices.map(c => typeof c === 'string' ? { name: c, extraPrice: 0 } : c)
+    }))));
+  } else {
+    ['mName','mDesc'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('mPrice').value = '';
+    document.getElementById('mStock').value = '-1';
+    selMenuEmoji='🍜'; epg.querySelector('.ep').classList.add('sel');
+    setChk('chkPopular',false); setChk('chkAvail',true); clearMenuImg();
+    menuOptions = [];
+  }
+  renderOptionGroups();
+  document.getElementById('menuModal').classList.add('open');
+}
+
+function closeMenuModal() { document.getElementById('menuModal').classList.remove('open'); }
+
+function handleMenuImg(e) {
+  const file=e.target.files[0]; if(!file) return;
+  new FileReader().onload = ev => {
+    menuImgData = ev.target.result;
+    document.getElementById('menuImgPreview').src = menuImgData;
+    document.getElementById('menuImgPreview').style.display = 'block';
+    document.getElementById('menuImgEmpty').style.display   = 'none';
+    document.getElementById('menuImgClear').style.display   = 'flex';
+  };
+  const r=new FileReader(); r.onload=ev=>{
+    menuImgData=ev.target.result;
+    document.getElementById('menuImgPreview').src=menuImgData;
+    document.getElementById('menuImgPreview').style.display='block';
+    document.getElementById('menuImgEmpty').style.display='none';
+    document.getElementById('menuImgClear').style.display='flex';
+  }; r.readAsDataURL(file); e.target.value='';
+}
+
+function clearMenuImg() {
+  menuImgData='';
+  document.getElementById('menuImgPreview').style.display='none';
+  document.getElementById('menuImgEmpty').style.display='block';
+  document.getElementById('menuImgClear').style.display='none';
+}
+
+async function saveMenu() {
+  const name=document.getElementById('mName').value.trim();
+  const _priceRaw=document.getElementById('mPrice').value.trim();
+  const price=_priceRaw===''?NaN:parseInt(_priceRaw);
+  if (!name||isNaN(price)||price<0){toast('⚠️ กรอกชื่อและราคาด้วย');return;}
+  const stock=parseInt(document.getElementById('mStock').value);
+  const data = {
+    name, price,
+    desc:      document.getElementById('mDesc').value.trim(),
+    cat:       document.getElementById('mCat').value,
+    emoji:     selMenuEmoji,
+    image:     menuImgData,
+    stock:     isNaN(stock)?-1:stock,
+    popular:   document.getElementById('chkPopular').classList.contains('on'),
+    available: document.getElementById('chkAvail').classList.contains('on'),
+  };
+  if (data.stock===0) data.available=false;
+  data.options = menuOptions
+    .filter(g => g.label.trim() && g.choices.filter(c => (typeof c==='string'?c:c.name||'').trim()).length > 0)
+    .map(g => ({
+      ...g,
+      choices: g.choices
+        .filter(c => (typeof c==='string'?c:c.name||'').trim())
+        .map(c => typeof c === 'string' ? { name: c, extraPrice: 0 } : { name: c.name||'', extraPrice: c.extraPrice||0 })
+    }));
+  if (editingMenuId) await API.updateMenu(editingMenuId,data);
+  else await API.addMenu(data);
+  closeMenuModal(); renderMenus();
+  toast(editingMenuId?'✅ แก้ไขเมนูแล้ว':'✅ เพิ่มเมนูแล้ว');
+}
+
+async function deleteMenu(id)  { await API.deleteMenu(id); renderMenus(); toast('🗑️ ลบเมนูแล้ว'); }
+
+/* ─── OPTION GROUPS ──────────────────────────────────────── */
+function addOptionGroup() {
+  menuOptions.push({ id: 'og_' + Date.now(), label: '', required: false, choices: [{ name: '', extraPrice: 0 }] });
+  renderOptionGroups();
+}
+
+function removeOptionGroup(id) {
+  menuOptions = menuOptions.filter(g => g.id !== id);
+  renderOptionGroups();
+}
+
+function addChoice(groupId) {
+  const g = menuOptions.find(g => g.id === groupId);
+  if (g) { g.choices.push({ name: '', extraPrice: 0 }); renderOptionGroups(); }
+}
+
+function removeChoice(groupId, idx) {
+  const g = menuOptions.find(g => g.id === groupId);
+  if (g && g.choices.length > 1) { g.choices.splice(idx, 1); renderOptionGroups(); }
+}
+
+function renderOptionGroups() {
+  document.getElementById('optionGroupsContainer').innerHTML = menuOptions.length === 0
+    ? `<div style="font-size:12px;color:var(--text3);padding:8px 0">ยังไม่มีตัวเลือก — กด "+ เพิ่มตัวเลือก" เพื่อเริ่ม</div>`
+    : menuOptions.map(g => `
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+        <input class="form-input" placeholder="ชื่อกลุ่ม เช่น ประเภท, ความเผ็ด"
+          value="${g.label.replace(/"/g,'&quot;')}"
+          oninput="menuOptions.find(x=>x.id==='${g.id}').label=this.value"
+          style="flex:1">
+        <button class="icon-btn del" onclick="removeOptionGroup('${g.id}')">🗑️</button>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:6px">
+        <span style="flex:2;font-size:11px;color:var(--text3);padding:0 2px">ชื่อตัวเลือก</span>
+        <span style="flex:1;max-width:88px;font-size:11px;color:var(--text3);padding:0 2px">บวกเพิ่ม (฿)</span>
+        <span style="width:30px"></span>
+      </div>
+      ${g.choices.map((c, i) => {
+        const cname  = (typeof c === 'string' ? c : c.name  || '').replace(/"/g,'&quot;');
+        const cextra = typeof c === 'string' ? 0 : (c.extraPrice || 0);
+        return `
+        <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+          <input class="form-input" placeholder="เช่น หมู, ไก่, ทะเล"
+            value="${cname}"
+            oninput="menuOptions.find(x=>x.id==='${g.id}').choices[${i}].name=this.value"
+            style="flex:2">
+          <input class="form-input" type="number" min="0" placeholder="0"
+            value="${cextra}"
+            oninput="menuOptions.find(x=>x.id==='${g.id}').choices[${i}].extraPrice=+this.value||0"
+            style="flex:1;max-width:88px">
+          <button class="icon-btn del" onclick="removeChoice('${g.id}',${i})"
+            ${g.choices.length <= 1 ? 'disabled style="opacity:.3"' : ''}>✕</button>
+        </div>`;
+      }).join('')}
+      <button class="btn-outline" style="font-size:12px;padding:4px 12px;margin-top:4px"
+        onclick="addChoice('${g.id}')">+ เพิ่มตัวเลือก</button>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--text2);cursor:pointer">
+        <input type="checkbox" ${g.required ? 'checked' : ''}
+          onchange="menuOptions.find(x=>x.id==='${g.id}').required=this.checked"
+          style="accent-color:var(--gold);width:15px;height:15px">
+        บังคับเลือก (ลูกค้าต้องเลือกก่อนสั่ง)
+      </label>
+    </div>`).join('');
+}
+async function togglePop(id) {
+  const menus=await API.getMenus(), m=menus.find(x=>x.id===id);
+  await API.updateMenu(id,{...m,popular:!m.popular}); renderMenus();
+  toast(m.popular?'☆ ลบออกจากเมนูฮิต':'⭐ เพิ่มเมนูฮิตแล้ว');
+}
+
+/* ─── CATEGORIES ────────────────────────────────────────── */
+async function renderCategories() {
+  const cats=await API.getCategories(), menus=await API.getMenus();
+  document.getElementById('catPills').innerHTML = cats.map(c=>
+    `<div class="cat-pill">${c.emoji} ${c.name}<span class="del-cat" onclick="deleteCat('${c.id}')">✕</span></div>`).join('');
+  document.getElementById('catStats').innerHTML = cats.map(c=>{
+    const cnt=menus.filter(m=>m.cat===c.id).length;
+    return `<div class="cat-stat-row"><span>${c.emoji} ${c.name}</span><span style="color:var(--gold);font-weight:700">${cnt} เมนู</span></div>`;
+  }).join('');
+}
+
+async function openCatModal() {
+  document.getElementById('cName').value=''; selCatEmoji='🍽️';
+  const epg=document.getElementById('catEmojiGrid');
+  epg.innerHTML=CAT_EMOJIS.map((e,i)=>`<div class="ep ${i===0?'sel':''}" onclick="selEmoji('cat','${e}',this)">${e}</div>`).join('');
+  document.getElementById('catModal').classList.add('open');
+}
+function closeCatModal() { document.getElementById('catModal').classList.remove('open'); }
+async function saveCategory() {
+  const name=document.getElementById('cName').value.trim();
+  if(!name){toast('⚠️ กรอกชื่อด้วย');return;}
+  await API.addCategory(name,selCatEmoji); closeCatModal(); renderCategories(); toast('✅ เพิ่มหมวดหมู่แล้ว');
+}
+async function deleteCat(id) {
+  const menus=await API.getMenus(), cnt=menus.filter(m=>m.cat===id).length;
+  if(cnt){toast(`⚠️ มี ${cnt} เมนูอยู่ ลบเมนูก่อน`);return;}
+  await API.deleteCategory(id); renderCategories(); toast('🗑️ ลบหมวดหมู่แล้ว');
+}
+
+/* ─── PROMOS ────────────────────────────────────────────── */
+async function renderPromos() {
+  const promos=await API.getPromos(), cats=await API.getCategories();
+  const el=document.getElementById('promoList');
+  if(!promos.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🏷️</div><div class="empty-txt">ยังไม่มีโปรโมชัน</div></div>`;return;}
+  el.innerHTML=promos.map(p=>{
+    const cn=p.category==='all'?'ทุกเมนู':cats.find(c=>c.id===p.category)?.name||'–';
+    return `<div class="promo-card">
+      <div class="promo-head">
+        <div><div class="promo-name">🏷️ ${p.name}</div><div class="promo-desc-txt">${p.desc||''}</div><div class="promo-applies">ใช้กับ: ${cn}</div></div>
+        <div style="text-align:right"><div class="promo-disc">-${p.discount}%</div><div class="toggle ${p.active?'on':''}" onclick="togglePromo('${p.id}')"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <button class="btn-outline" style="font-size:12px;padding:5px 12px" onclick="deletePromo('${p.id}')">🗑️ ลบ</button>
+        <span style="font-size:12px;color:var(--text3)">${p.active?'🟢 เปิดใช้งาน':'⚫ ปิดอยู่'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function openPromoModal() {
+  ['pName','pDesc','pDiscount'].forEach(id=>document.getElementById(id).value='');
+  const cats=await API.getCategories();
+  const sel=document.getElementById('pCat');
+  sel.innerHTML='<option value="all">🍽️ ทุกเมนู</option>'+cats.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+  document.getElementById('promoModal').classList.add('open');
+}
+function closePromoModal() { document.getElementById('promoModal').classList.remove('open'); }
+async function savePromo() {
+  const name=document.getElementById('pName').value.trim(), disc=parseInt(document.getElementById('pDiscount').value)||0;
+  if(!name||!disc){toast('⚠️ กรอกข้อมูลให้ครบ');return;}
+  await API.addPromo({name,desc:document.getElementById('pDesc').value.trim(),discount:disc,category:document.getElementById('pCat').value});
+  closePromoModal(); renderPromos(); toast('✅ เพิ่มโปรโมชันแล้ว');
+}
+async function togglePromo(id) { const on=await API.togglePromo(id); renderPromos(); toast(on?'🟢 เปิดโปรฯแล้ว':'⚫ ปิดโปรฯแล้ว'); }
+async function deletePromo(id)  { await API.deletePromo(id); renderPromos(); toast('🗑️ ลบโปรฯแล้ว'); }
+
+/* ─── TABLES & QR ────────────────────────────────────────── */
+async function renderTables() {
+  const s = await API.getSettings();
+  document.getElementById('tblCount').value  = s.tableCount  || 10;
+  document.getElementById('tblPrefix').value = s.tablePrefix || 'A';
+  // ตั้ง base URL ค่าเริ่มต้น
+  if (!document.getElementById('tblBaseUrl').value) {
+    const base = location.origin + location.pathname.replace('admin.html','customer.html');
+    document.getElementById('tblBaseUrl').value = base;
+  }
+  renderTableGrid();
+}
+
+async function renderTableGrid() {
+  const count  = parseInt(document.getElementById('tblCount').value) || 10;
+  const prefix = document.getElementById('tblPrefix').value || 'A';
+  const baseUrl= document.getElementById('tblBaseUrl').value.trim()
+    || (location.origin + location.pathname.replace('admin.html','customer.html'));
+  const orders = await API.getOrders();
+  const activeOrders = orders.filter(o => o.status !== 'paid');
+  const grid = document.getElementById('tableGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= count; i++) {
+    const tblId  = prefix + i;
+    const url    = baseUrl + '?table=' + tblId;
+    const hasOrder = activeOrders.find(o => o.table === tblId);
+    const card   = document.createElement('div');
+    card.className = 'tbl-card';
+    card.innerHTML = `
+      <div class="tbl-name">
+        <span class="tbl-status-dot ${hasOrder ? 'active' : ''}"></span>
+        โต๊ะ ${tblId}
+        ${hasOrder ? `<div style="font-size:10px;color:var(--gold);font-weight:600">${hasOrder.status==='cooking'?'🔥กำลังทำ':hasOrder.status==='pending'?'⏳รอยืนยัน':hasOrder.status==='done'?'🍽️พร้อมเสิร์ฟ':'💳รอชำระ'}</div>` : '<div style="font-size:10px;color:var(--text3)">ว่าง</div>'}
+      </div>
+      <div class="tbl-qr" id="qr_${tblId}"></div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px;word-break:break-all">${url}</div>
+      <div class="tbl-actions">
+        <button class="btn-outline" style="font-size:11px;padding:4px 10px" onclick="printOneQR('${tblId}','${encodeURIComponent(url)}')">🖨️ พิมพ์</button>
+        <button class="btn-outline" style="font-size:11px;padding:4px 10px" onclick="window.open('${url}','_blank')">🔗 เปิด</button>
+      </div>`;
+    grid.appendChild(card);
+    // สร้าง QR
+    try {
+      new QRCode(document.getElementById('qr_' + tblId), { text: url, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
+    } catch(e) {
+      document.getElementById('qr_' + tblId).innerHTML = `<div style="width:120px;height:120px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:#333;border-radius:8px;padding:8px;text-align:center">${tblId}</div>`;
+    }
+  }
+  // บันทึก tableCount และ tablePrefix ลง settings
+  await API.updateSettings({ tableCount: count, tablePrefix: prefix });
+}
+
+function printOneQR(tblId, encodedUrl) {
+  const url = decodeURIComponent(encodedUrl);
+  const qrEl = document.getElementById('qr_' + tblId);
+  const qrImg = qrEl?.querySelector('canvas,img');
+  let qrHtml = '';
+  if (qrImg?.tagName === 'CANVAS') qrHtml = `<img src="${qrImg.toDataURL()}" width="160" height="160">`;
+  else if (qrImg?.tagName === 'IMG') qrHtml = `<img src="${qrImg.src}" width="160" height="160">`;
+  const win = window.open('','_blank','width=300,height=400');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <link rel="stylesheet" href="../css/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans Thai',sans-serif;background:#fff;padding:20px;text-align:center}
+  h1{font-size:22px;font-weight:800;margin-bottom:4px}p{font-size:13px;color:#555;margin-bottom:16px}
+  img{border-radius:8px;border:1px solid #eee}small{font-size:10px;color:#999;display:block;margin-top:10px;word-break:break-all}
+  @media print{body{margin:0;padding:10px}}</style></head>
+  <body><h1>${_shopNameForPrint()}</h1><p>โต๊ะ ${tblId}</p>${qrHtml}<small>${url}</small><p style="margin-top:14px;font-size:12px;color:#777">สแกน QR เพื่อสั่งอาหาร</p></body></html>`);
+  win.document.close(); setTimeout(() => win.print(), 600);
+}
+
+function printAllQR() {
+  const count  = parseInt(document.getElementById('tblCount').value) || 10;
+  const prefix = document.getElementById('tblPrefix').value || 'A';
+  const baseUrl= document.getElementById('tblBaseUrl').value.trim()
+    || (location.origin + location.pathname.replace('admin.html','customer.html'));
+  let cards = '';
+  for (let i = 1; i <= count; i++) {
+    const tblId = prefix + i;
+    const url   = baseUrl + '?table=' + tblId;
+    const qrEl  = document.getElementById('qr_' + tblId);
+    const qrImg = qrEl?.querySelector('canvas,img');
+    let qrHtml  = '';
+    if (qrImg?.tagName === 'CANVAS') qrHtml = `<img src="${qrImg.toDataURL()}" width="130" height="130">`;
+    else if (qrImg?.tagName === 'IMG') qrHtml = `<img src="${qrImg.src}" width="130" height="130">`;
+    cards += `<div style="display:inline-block;width:170px;padding:14px;text-align:center;margin:6px;border:1px solid #ddd;border-radius:10px;page-break-inside:avoid">
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">โต๊ะ ${tblId}</div>
+      ${qrHtml}
+      <div style="font-size:9px;color:#aaa;margin-top:6px">สแกนเพื่อสั่งอาหาร</div>
+    </div>`;
+  }
+  const win = window.open('','_blank','width=900,height=700');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <link rel="stylesheet" href="../css/theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans Thai',sans-serif;padding:20px;background:#fff}
+  h1{font-size:20px;font-weight:800;margin-bottom:16px;text-align:center}
+  @media print{body{margin:0;padding:10px}}</style></head>
+  <body><h1>${_shopNameForPrint()} — QR Code โต๊ะทั้งหมด</h1>${cards}</body></html>`);
+  win.document.close(); setTimeout(() => win.print(), 800);
+}
+
+/* ─── STATS ─────────────────────────────────────────────── */
+async function renderStats() {
+  const orders=await API.getOrders(), paid=orders.filter(o=>o.status==='paid');
+  const revenue=paid.reduce((s,o)=>s+o.total,0), avg=paid.length?Math.round(revenue/paid.length):0;
+  const today=new Date().toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const todayPaid=paid.filter(o=>o.order_date===today);
+  const todayRev=todayPaid.reduce((s,o)=>s+o.total,0);
+  document.getElementById('statsGrid').innerHTML=[
+    ['💰','฿'+revenue.toLocaleString(),'รายได้รวม'],
+    ['📅','฿'+todayRev.toLocaleString(),'รายได้วันนี้'],
+    ['📋',orders.length,'ออร์เดอร์ทั้งหมด'],
+    ['⏳',orders.filter(o=>o.status==='pending').length,'รอยืนยัน'],
+    ['🔥',orders.filter(o=>o.status==='cooking').length,'กำลังทำ'],
+    ['📊','฿'+avg,'เฉลี่ยต่อบิล'],
+    ['✔️',paid.length,'บิลชำระแล้ว'],
+    ['🍽️',orders.filter(o=>o.status==='done').length,'พร้อมเสิร์ฟ'],
+  ].map(([i,v,l])=>`<div class="stat-card"><div class="stat-icon">${i}</div><div class="stat-val">${v}</div><div class="stat-label">${l}</div></div>`).join('');
+  const menus=await API.getMenus();
+  const top=[...menus].sort((a,b)=>b.sold-a.sold).slice(0,5);
+  document.getElementById('topMenus').innerHTML=top.map((m,i)=>`
+    <div class="menu-row">
+      <div style="font-size:20px;font-weight:800;color:var(--gold);width:26px;text-align:center">${i+1}</div>
+      <div class="mr-img">${m.image?`<img src="${m.image}" alt="">`:m.emoji}</div>
+      <div class="mr-info"><div class="mr-name">${m.name}</div><div class="mr-price">฿${m.price}</div></div>
+      <div style="font-size:18px;font-weight:800;color:var(--gold);text-align:center">${m.sold}<div style="font-size:10px;color:var(--text3);font-weight:400">ออร์เดอร์</div></div>
+    </div>`).join('');
+}
+
+/* ─── SETTINGS ──────────────────────────────────────────── */
+async function loadSettings() {
+  const s = await API.getSettings();
+  // ── โหลด logo ก่อนเสมอ ──
+  const _logoUrl = s.logoUrl || '';
+  if (_logoUrl) {
+    _cachedLogoData = _logoUrl;
+    document.getElementById('logoPreviewImg').src = _logoUrl + '?t=' + Date.now();
+    document.getElementById('logoPreviewImg').style.display = 'block';
+    document.getElementById('logoUploadEmpty').style.display = 'none';
+    document.getElementById('clearLogoBtn').style.display = 'block';
+    applyLogo(_logoUrl);
+  } else {
+    _cachedLogoData = '';
+    applyLogo('');
+  }
+  // ── ชื่อร้าน (applyShopName จะใช้ _cachedLogoData ที่ set แล้ว) ──
+  applyShopName(s.shopName);
+  document.getElementById('sShopName').value      = s.shopName||'';
+  document.getElementById('sAddress').value       = s.address||'';
+  document.getElementById('sTaxId').value         = s.taxId||'';
+  document.getElementById('sServiceRate').value   = (s.serviceRate != null && s.serviceRate !== '') ? s.serviceRate : 7;
+  document.getElementById('sPromptpayId').value   = s.promptpayId||'';
+  document.getElementById('sPromptpayName').value = s.promptpayName||'';
+  if (s.qrImageData) {
+    document.getElementById('qrPreviewImg').src = s.qrImageData;
+    document.getElementById('qrPreviewImg').style.display = 'block';
+    document.getElementById('qrUploadEmpty').style.display = 'none';
+    document.getElementById('clearQRBtn').style.display = 'block';
+  }
+}
+
+function handleQRUpload(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload = async ev => {
+    const data=ev.target.result;
+    document.getElementById('qrPreviewImg').src=data;
+    document.getElementById('qrPreviewImg').style.display='block';
+    document.getElementById('qrUploadEmpty').style.display='none';
+    document.getElementById('clearQRBtn').style.display='block';
+    await API.updateSettings({qrImageData:data});
+    toast('✅ อัปโหลด QR แล้ว');
+  }; r.readAsDataURL(file); e.target.value='';
+}
+
+async function clearQRImage() {
+  await API.updateSettings({qrImageData:''});
+  document.getElementById('qrPreviewImg').style.display='none';
+  document.getElementById('qrUploadEmpty').style.display='block';
+  document.getElementById('clearQRBtn').style.display='none';
+  toast('🗑️ ลบรูป QR แล้ว');
+}
+
+async function saveSettings() {
+  await API.updateSettings({
+    shopName:      document.getElementById('sShopName').value.trim(),
+    address:       document.getElementById('sAddress').value.trim(),
+    taxId:         document.getElementById('sTaxId').value.trim(),
+    serviceRate:   (v => isNaN(v) ? 7 : v)(parseInt(document.getElementById('sServiceRate').value)),
+    promptpayId:   document.getElementById('sPromptpayId').value.trim(),
+    promptpayName: document.getElementById('sPromptpayName').value.trim(),
+  });
+  applyShopName(document.getElementById('sShopName').value.trim());
+  applyLogo(_cachedLogoData); // re-apply logo เพื่อให้ซ่อน/แสดง text ถูกต้อง
+  toast('✅ บันทึกการตั้งค่าแล้ว');
+}
+
+
+
+/* ── Logo ── */
+async function handleLogoUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  toast('⏳ กำลังอัปโหลด...');
+  const res = await API.uploadFile(file, 'logo');
+  if (res.error) { toast('❌ อัปโหลดล้มเหลว: ' + res.error); return; }
+  const url = res.url + '?t=' + Date.now(); // cache bust
+  document.getElementById('logoPreviewImg').src = url;
+  document.getElementById('logoPreviewImg').style.display = 'block';
+  document.getElementById('logoUploadEmpty').style.display = 'none';
+  document.getElementById('clearLogoBtn').style.display = 'block';
+  applyLogo(res.url);
+  toast('✅ อัปโหลดโลโก้แล้ว');
+  e.target.value = '';
+}
+
+async function clearLogoImage() {
+  await API.deleteUpload('logo');
+  document.getElementById('logoPreviewImg').style.display = 'none';
+  document.getElementById('logoUploadEmpty').style.display = 'block';
+  document.getElementById('clearLogoBtn').style.display = 'none';
+  applyLogo('');
+  toast('🗑️ ลบโลโก้แล้ว');
+}
+
+function applyLogo(dataUrl) {
+  _cachedLogoData = dataUrl || '';
+  // header — แสดงโลโก้ + ชื่อร้านพร้อมกัน
+  const hImg = document.getElementById('headerLogoImg');
+  if (dataUrl) {
+    hImg.src = dataUrl; hImg.style.display = 'block';
+  } else {
+    hImg.style.display = 'none';
+  }
+  // login — แสดงโลโก้ + ชื่อร้านพร้อมกัน
+  const lImg = document.getElementById('loginLogoImg');
+  if (dataUrl) {
+    lImg.src = dataUrl; lImg.style.display = 'block';
+  } else {
+    lImg.style.display = 'none';
+  }
+  // favicon
+  _setFavicon(dataUrl);
+}
+
+function _setFavicon(dataUrl) {
+  const link = document.getElementById('faviconLink') || document.querySelector("link[rel~='icon']");
+  if (link) link.href = dataUrl || '';
+}
+
+/* ─── SHOP NAME ─────────────────────────────────────────── */
+let _cachedShopName = 'SAAP DII';
+let _cachedLogoData = '';
+
+function applyShopName(name) {
+  if (!name) return;
+  _cachedShopName = name;
+  // title
+  const t = document.getElementById('pageTitle');
+  if (t) t.textContent = 'Admin – ' + name;
+  // header — แสดงชื่อร้านเสมอ
+  const hl = document.getElementById('headerLogo');
+  if (hl) { hl.textContent = name + ' — Admin'; hl.style.display = ''; }
+  // login — แสดงชื่อร้านเสมอ
+  const ll = document.getElementById('loginLogo');
+  if (ll) { ll.textContent = name; ll.style.display = ''; }
+  // receipt
+  const rn = document.getElementById('rShopName');
+  if (rn) rn.textContent = name;
+}
+
+function _shopNameForPrint() {
+  return _cachedShopName || 'SAAP DII';
+}
+
+/* ─── HELPERS ───────────────────────────────────────────── */
+function selEmoji(type,emoji,el) {
+  if(type==='menu') selMenuEmoji=emoji; else selCatEmoji=emoji;
+  el.closest('.emoji-grid').querySelectorAll('.ep').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function toggleChk(id) {
+  const el=document.getElementById(id); el.classList.toggle('on');
+  el.innerHTML=el.classList.contains('on')?'<span style="color:var(--dark);font-size:12px;font-weight:800">✓</span>':'';
+}
+function setChk(id,val) {
+  const el=document.getElementById(id); el.classList.toggle('on',val);
+  el.innerHTML=val?'<span style="color:var(--dark);font-size:12px;font-weight:800">✓</span>':'';
+}
+function toast(msg) {
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2400);
+}
+
+// เช็ค session ก่อน — ถ้าเคย login แล้วใน tab นี้ให้เข้าได้เลย
+if (sessionStorage.getItem("saap_admin_ok") === "1") { init(); }
+
+// ฟังก์ชัน saveSettings เพิ่ม PIN ครัว
+function saveKitchenPin(){
+  const p=document.getElementById("sKitchenPin").value.trim();
+  if(!p||p.length<4){toast("⚠️ PIN อย่างน้อย 4 ตัว");return;}
+  localStorage.setItem("saap_kitchen_pin",p);
+  document.getElementById("sKitchenPin").value="";
+  toast("✅ บันทึก PIN ครัวแล้ว");
+}
+
+// โหลด admin creds ใน settings
+function _loadAdminCredsToForm(){
+  const c=_getAdminCreds();
+  const el=document.getElementById("sAdminUser");
+  if(el) el.value=c.user;
+}
+document.addEventListener("DOMContentLoaded", function(){
+  if(document.getElementById("sAdminUser"))_loadAdminCredsToForm();
+});
+</script>
+</body>
+</html>

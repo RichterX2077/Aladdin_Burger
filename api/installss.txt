@@ -1,0 +1,165 @@
+<?php
+/* install.php — SAAP DII v2
+   เปิดครั้งเดียวเพื่อสร้าง DB + seed data เมนูครบพร้อม options
+   URL: http://localhost/restaurant/api/install.php
+   ★ ลบไฟล์นี้หลัง install แล้ว */
+
+define('DB_HOST','localhost'); define('DB_USER','root');
+define('DB_PASS','');          define('DB_NAME','saapdii');
+header('Content-Type: text/html; charset=utf-8');
+
+$log=[];
+function step($m){global $log;$log[]="✅ $m";}
+function fail($m){global $log;$log[]="❌ $m";}
+
+$c=new mysqli(DB_HOST,DB_USER,DB_PASS); $c->set_charset('utf8mb4');
+if($c->connect_error) die("❌ ".$c->connect_error);
+step("เชื่อม MySQL สำเร็จ");
+
+$c->query("CREATE DATABASE IF NOT EXISTS `".DB_NAME."` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+step("สร้าง/เลือก database `".DB_NAME."`");
+$c->select_db(DB_NAME);
+
+foreach(['kitchen','orders','menus','categories','promos','settings','order_counter']as $t)
+  $c->query("DROP TABLE IF EXISTS `$t`");
+step("ล้างตารางเก่า");
+
+$c->query("CREATE TABLE `categories`(`id` VARCHAR(60) NOT NULL PRIMARY KEY,`name` VARCHAR(120) NOT NULL,`emoji` VARCHAR(10) DEFAULT '🍽️',`sort` INT DEFAULT 0)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง categories"):fail("categories:".$c->error);
+
+$c->query("CREATE TABLE `menus`(`id` VARCHAR(60) NOT NULL PRIMARY KEY,`name` VARCHAR(120) NOT NULL,`description` TEXT,`price` INT NOT NULL DEFAULT 0,`category_id` VARCHAR(60) DEFAULT '',`emoji` VARCHAR(10) DEFAULT '🍽️',`image` LONGTEXT,`stock` INT DEFAULT -1,`popular` TINYINT(1) DEFAULT 0,`available` TINYINT(1) DEFAULT 1,`sold` INT DEFAULT 0,`options` LONGTEXT,`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง menus"):fail("menus:".$c->error);
+
+$c->query("CREATE TABLE `promos`(`id` VARCHAR(60) NOT NULL PRIMARY KEY,`name` VARCHAR(120) NOT NULL,`description` TEXT,`discount` INT DEFAULT 0,`category` VARCHAR(60) DEFAULT 'all',`active` TINYINT(1) DEFAULT 1)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง promos"):fail($c->error);
+
+$c->query("CREATE TABLE `orders`(`id` VARCHAR(20) NOT NULL PRIMARY KEY,`tbl` VARCHAR(20) NOT NULL,`items` JSON NOT NULL,`note` TEXT,`status` ENUM('pending','cooking','done','billing','paid') DEFAULT 'pending',`subtotal` INT DEFAULT 0,`service` INT DEFAULT 0,`total` INT DEFAULT 0,`order_time` VARCHAR(10) DEFAULT '',`order_date` VARCHAR(20) DEFAULT '',`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX `idx_status`(`status`),INDEX `idx_table`(`tbl`))ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง orders"):fail($c->error);
+
+$c->query("CREATE TABLE `kitchen`(`id` VARCHAR(60) NOT NULL PRIMARY KEY,`order_id` VARCHAR(20) NOT NULL,`tbl` VARCHAR(20) DEFAULT '',`menu_id` VARCHAR(60) DEFAULT '',`name` VARCHAR(120) DEFAULT '',`emoji` VARCHAR(10) DEFAULT '',`qty` INT DEFAULT 1,`note` TEXT,`status` ENUM('new','cooking','done') DEFAULT 'new',`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX `idx_order_id`(`order_id`),INDEX `idx_status`(`status`))ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง kitchen"):fail($c->error);
+
+$c->query("CREATE TABLE `settings`(`key_name` VARCHAR(80) NOT NULL PRIMARY KEY,`value` LONGTEXT)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง settings"):fail($c->error);
+
+$c->query("CREATE TABLE `order_counter`(`id` INT NOT NULL PRIMARY KEY DEFAULT 1,`val` INT NOT NULL DEFAULT 1000)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+  ?step("สร้าง order_counter"):fail($c->error);
+
+$c->query("INSERT IGNORE INTO `order_counter`(id,val)VALUES(1,1000)");
+step("ตั้ง order counter = 1000");
+
+/* ── categories ── */
+$cats=[['c1','อาหารจานเดียว','🍽️',1],['c2','อาหารทะเล','🦞',2],['c3','ผัด-ทอด','🔥',3],
+       ['c4','ยำ-ต้ม-แกง','🍲',4],['c5','เครื่องดื่ม','🥤',5],['c6','ของหวาน','🍰',6],['c7','เบเกอรี่','🥐',7]];
+$s=$c->prepare("INSERT IGNORE INTO `categories`(id,name,emoji,sort)VALUES(?,?,?,?)");
+foreach($cats as[$id,$n,$e,$o]){$s->bind_param('sssi',$id,$n,$e,$o);$s->execute();}
+step("ใส่หมวดหมู่ ".count($cats)." หมวด");
+
+/* ── option helpers ── */
+function og($id,$lbl,$req,$choices){return['id'=>$id,'label'=>$lbl,'required'=>(bool)$req,'choices'=>$choices];}
+function ch($n,$x=0){return['name'=>$n,'extraPrice'=>$x];}
+
+$protein = [og('og_pro','เลือกโปรตีน',true,[ch('หมู'),ch('ไก่'),ch('กุ้ง',20),ch('ทะเลรวม',30),ch('เจ')])];
+$spicy   = [og('og_sp','ระดับความเผ็ด',false,[ch('ไม่เผ็ด'),ch('เผ็ดน้อย'),ch('เผ็ดกลาง'),ch('เผ็ดมาก'),ch('เผ็ดสุด!!')])];
+$rice    = [og('og_ri','ข้าว',false,[ch('ข้าวธรรมดา'),ch('ข้าวพิเศษ',10),ch('ข้าวกล้อง',10),ch('ไม่เอาข้าว',-10)])];
+$egg     = [og('og_eg','ไข่',false,[ch('ไข่ดาว'),ch('ไข่เจียว'),ch('ไม่ใส่ไข่')])];
+$noodle  = [og('og_nd','เลือกเส้น',true,[ch('เส้นใหญ่'),ch('เส้นเล็ก'),ch('เส้นหมี่'),ch('มาม่า'),ch('วุ้นเส้น')]),
+            og('og_ns','สไตล์',false,[ch('น้ำ'),ch('แห้ง'),ch('ต้มยำ')])];
+$dsize   = [og('og_sz','ขนาด',true,[ch('เล็ก (S)'),ch('กลาง (M)',10),ch('ใหญ่ (L)',20)]),
+            og('og_cp','ภาชนะ',true,[ch('แก้ว'),ch('ถุง',5),ch('ขวด',10)]),
+            og('og_sw','ความหวาน',false,[ch('ไม่หวาน'),ch('หวานน้อย'),ch('หวานปกติ'),ch('หวานมาก')]),
+            og('og_ic','น้ำแข็ง',false,[ch('ปกติ'),ch('น้ำแข็งน้อย'),ch('ไม่ใส่น้ำแข็ง'),ch('ร้อน')])];
+$coffee  = [og('og_cft','ชนิดกาแฟ',true,[ch('อเมริกาโน่'),ch('ลาเต้',10),ch('คาปูชิโน่',10),ch('มอคค่า',15),ch('เอสเปรสโซ่')]),
+            og('og_cfm','นม',false,[ch('นมสด'),ch('นมข้นหวาน'),ch('โอ๊ตมิลค์',15),ch('อัลมอนด์มิลค์',15),ch('ไม่ใส่นม')]),
+            og('og_cft2','อุณหภูมิ',true,[ch('เย็น'),ch('ร้อน'),ch('ปั่น',5)]),
+            og('og_cfs','ความหวาน',false,[ch('ไม่หวาน'),ch('หวานน้อย'),ch('หวานปกติ'),ch('หวานมาก')])];
+
+function j($a){return json_encode($a,JSON_UNESCAPED_UNICODE);}
+
+/* ── menus [id,name,desc,price,cat,emoji,pop,avail,sold,options] ── */
+$menus=[
+// อาหารจานเดียว
+['m01','ข้าวผัดกะเพรา','กะเพราสับไข่ดาว รสจัดจ้าน',65,'c1','🍳',1,1,142,j(array_merge($protein,$spicy,$egg,$rice))],
+['m02','ข้าวผัด','ข้าวผัดสูตรโบราณ',60,'c1','🍚',0,1,98,j(array_merge($protein,[og('og_xad','เพิ่มเติม',false,[ch('ไข่เจียว',10),ch('หมูกรอบ',20),ch('กุ้ง',25)])]))],
+['m03','ข้าวมันไก่','ข้าวมันนุ่ม ไก่ต้มสุก น้ำซุปใส',70,'c1','🍗',0,1,55,j(array_merge([og('og_ck','ไก่',true,[ch('ไก่ต้ม'),ch('ไก่ทอด',10),ch('ผสม',5)])],$rice))],
+['m04','ข้าวหน้าเป็ด','เป็ดพะโล้หอมเครื่องเทศ',85,'c1','🦆',0,1,40,j($rice)],
+['m05','ก๋วยเตี๋ยว','น้ำซุปใสหรือต้มยำ ปรุงรสได้',55,'c1','🍜',1,1,89,j(array_merge($noodle,$protein))],
+['m06','ราดหน้า','ราดหน้าซีอิ๊วเข้มข้น เส้นนุ่ม',65,'c1','🍝',0,1,60,j($protein)],
+['m07','ข้าวต้ม','ข้าวต้มหมู/ไก่ กินได้ทุกมื้อ',60,'c1','🍚',0,1,48,j($protein)],
+// อาหารทะเล
+['m08','ต้มยำกุ้ง','ต้มยำน้ำใส/น้ำข้น กุ้งสด',180,'c2','🦐',1,1,78,j(array_merge([og('og_ty','สไตล์น้ำ',true,[ch('น้ำใส'),ch('น้ำข้น'),ch('แห้ง')])],$spicy))],
+['m09','ปลาทับทิมทอดสามรส','ปลาสดทอดกรอบราดซอสสามรส',220,'c2','🐟',1,1,61,j([og('og_fsh','วิธีทำ',true,[ch('ทอดสามรส'),ch('นึ่งมะนาว'),ch('ทอดกระเทียม')])])],
+['m10','กุ้งผัดกระเทียม','กุ้งสดผัดกระเทียมพริกไทย',160,'c2','🍤',0,1,44,j($spicy)],
+['m11','ปูผัดผงกะหรี่','ปูสดผัดผงกะหรี่ไข่แดง',280,'c2','🦀',1,1,29,j([])],
+['m12','หอยลายผัดพริกเผา','หอยลายสดผัดพริกเผากะเพรา',130,'c2','🐚',0,1,35,j($spicy)],
+// ผัด-ทอด
+['m13','ผัดไทย','ผัดไทยกุ้งสดเส้นนุ่มไข่คลุก',85,'c3','🍜',0,1,76,j([og('og_pt','โปรตีน',true,[ch('กุ้ง',10),ch('หมู'),ch('ไก่'),ch('เต้าหู้')]),og('og_pte','ไข่',false,[ch('ไข่คลุก'),ch('ไข่แยก'),ch('ไม่ใส่ไข่')])])],
+['m14','หมูกระทะ','หมูย่างบุฟเฟต์พร้อมผักสด',299,'c3','🥩',1,1,48,j([og('og_bbq','เนื้อสัตว์',true,[ch('หมูรวม'),ch('วัวรวม',50),ch('ไก่'),ch('กุ้ง+หมู',40),ch('ซีฟู้ดมิกซ์',80)]),og('og_bbs','น้ำจิ้ม',false,[ch('น้ำจิ้มซีฟู้ด'),ch('น้ำจิ้มแจ่ว'),ch('ซอสมะเขือเทศ'),ch('ซอสพริก')])])],
+['m15','ปอเปี๊ยะทอด','ไส้หมูวุ้นเส้นทอดกรอบ 5 ชิ้น',60,'c3','🥟',0,1,67,j([og('og_pps','น้ำจิ้ม',false,[ch('ซอสพริก'),ch('น้ำจิ้มหวาน'),ch('ไม่เอาน้ำจิ้ม')])])],
+['m16','ไก่ทอดกระเทียม','ไก่ทอดกรอบพริกกระเทียม',90,'c3','🍗',0,1,55,j(array_merge([og('og_ckp','ส่วนไก่',false,[ch('อก'),ch('น่อง-โคน',5),ch('ปีก'),ch('รวม')])],$spicy))],
+['m17','ผัดกะหล่ำปลี','ผัดกะหล่ำปลีน้ำมันหอย',55,'c3','🥦',0,1,30,j($protein)],
+// ยำ-ต้ม-แกง
+['m18','ต้มข่าไก่','ต้มข่ากะทิหอมกลมกล่อม',120,'c4','🍲',0,1,45,j($spicy)],
+['m19','แกงเขียวหวาน','แกงเขียวหวานกะทิสด',110,'c4','🍛',1,1,62,j(array_merge([og('og_gkp','โปรตีน',true,[ch('ไก่'),ch('หมู'),ch('เนื้อ',30),ch('กุ้ง',25)])],$spicy))],
+['m20','ยำวุ้นเส้น','ยำวุ้นเส้นรสจัดจ้าน',75,'c4','🥗',0,1,38,j(array_merge([og('og_yw','โปรตีน',false,[ch('หมูสับ'),ch('กุ้ง',20),ch('ทะเลรวม',30)])],$spicy))],
+['m21','ส้มตำ','ส้มตำสูตรดั้งเดิม',60,'c4','🥗',0,1,55,j([og('og_st','แบบ',true,[ch('ส้มตำไทย'),ch('ส้มตำปู',15),ch('ส้มตำปลาร้า'),ch('ส้มตำโคราช')]),...$spicy])],
+// เครื่องดื่ม
+['m22','ชาไทย','ชาไทยโบราณหวานมัน',35,'c5','🧋',1,1,89,j($dsize)],
+['m23','โกโก้','โกโก้นมสดเข้มข้น',40,'c5','☕',0,1,34,j($dsize)],
+['m24','น้ำมะนาว','มะนาวสดคั้นใหม่',35,'c5','🍋',0,1,72,j([og('og_lmt','แบบ',true,[ch('น้ำมะนาว'),ch('มะนาวโซดา',5),ch('มะนาวน้ำผึ้ง',10)]),og('og_lmc','ภาชนะ',true,[ch('แก้ว'),ch('ถุง',5)]),og('og_lms','ความหวาน',false,[ch('ไม่หวาน'),ch('หวานน้อย'),ch('หวานปกติ'),ch('หวานมาก')])])],
+['m25','กาแฟ','กาแฟอาราบิก้าคัดพิเศษ',55,'c5','☕',0,1,66,j($coffee)],
+['m26','น้ำผลไม้ปั่น','ผลไม้สดปั่นรวม',65,'c5','🥤',0,1,45,j([og('og_frt','ผลไม้',true,[ch('มะม่วง'),ch('สตรอเบอร์รี่',10),ch('มังคุด',15),ch('ฝรั่ง'),ch('แตงโม'),ch('รวมมิตร',10)]),og('og_frs','ขนาด',true,[ch('แก้วเล็ก'),ch('แก้วใหญ่',20)]),og('og_frc','ภาชนะ',true,[ch('แก้ว'),ch('ถุง',5)])])],
+['m27','น้ำส้มคั้น','ส้มสดคั้นใหม่ใสๆ',50,'c5','🍊',0,1,40,j([og('og_ojc','ภาชนะ',true,[ch('แก้ว'),ch('ถุง',5),ch('ขวด',10)])])],
+// ของหวาน
+['m28','ไอศกรีมกะทิ','ไอศกรีมกะทิสดราดถั่ว',55,'c6','🍦',0,1,42,j([og('og_ict','ท็อปปิ้ง',false,[ch('ถั่วลิสง'),ch('ลูกชิ้น',10),ch('เผือกทอด',10),ch('ข้าวโพด',5),ch('ไม่ใส่')])])],
+['m29','วุ้นมะพร้าว','วุ้นมะพร้าวอ่อนหวานเย็น',45,'c6','🥥',0,1,31,j([og('og_wt','ท็อปปิ้ง',false,[ch('ลอดช่อง',5),ch('ทับทิมกรอบ',5),ch('เผือก',5),ch('เฉาก๊วย',5),ch('ไม่ใส่')])])],
+['m30','ขนมครก','ขนมครกหน้าต่างๆ 6 ชิ้น',50,'c6','🫓',0,1,37,j([og('og_kk','หน้า',true,[ch('ใบเตย'),ch('ข้าวโพด'),ch('ต้นหอม'),ch('รวม 3 หน้า')])])],
+// เบเกอรี่
+['m31','ครัวซองต์','ครัวซองต์เนยแท้กรอบนอกนุ่มใน',65,'c7','🥐',0,1,28,j([og('og_crs','ไส้',false,[ch('ไม่ใส่ไส้'),ch('ช็อคโกแลต',10),ch('แยม',10),ch('ชีส',15),ch('แฮมชีส',20)])])],
+['m32','เค้กช็อคโกแลต','เค้กช็อคโกแลตฟัดจ์ชิ้นใหญ่',75,'c7','🍰',0,1,22,j([og('og_cks','เสิร์ฟ',false,[ch('ธรรมดา'),ch('อุ่นกับไอศกรีม',25),ch('อุ่นเปล่า')])])],
+['m33','บราวนี่','บราวนี่เข้มข้น 2 ชิ้น',55,'c7','🍫',0,1,18,j([og('og_brs','เสิร์ฟ',false,[ch('ธรรมดา'),ch('อุ่น'),ch('อุ่นกับไอศกรีม',20)])])],
+];
+
+$st=$c->prepare("INSERT IGNORE INTO `menus`(id,name,description,price,category_id,emoji,image,stock,popular,available,sold,options)VALUES(?,?,?,?,?,?,'', -1,?,?,?,?)");
+$ok=0;
+foreach($menus as[$id,$n,$d,$p,$cat,$em,$pop,$avail,$sold,$opts]){
+  $st->bind_param('sssissiiis',$id,$n,$d,$p,$cat,$em,$pop,$avail,$sold,$opts);
+  $st->execute();
+  if(!$st->error)$ok++;else fail("insert '$n':".$st->error);
+}
+step("ใส่เมนู $ok/".count($menus)." รายการ (พร้อม options หลากหลาย)");
+
+$c->query("INSERT IGNORE INTO `promos`(id,name,description,discount,category,active)VALUES
+  ('p1','Happy Hour','ลดราคาเครื่องดื่มทุกชนิด ช่วง 14:00–17:00',20,'c5',1),
+  ('p2','เมนูแนะนำวันนี้','อาหารจานเดียวลด 10% ทุกจาน',10,'c1',0),
+  ('p3','โปรซีฟู้ด','อาหารทะเลลดพิเศษ 15%',15,'c2',0)");
+step("ใส่โปรโมชัน 3 รายการ");
+
+$st=$c->prepare("INSERT IGNORE INTO `settings`(key_name,value)VALUES(?,?)");
+foreach(['shopName'=>'SAAP DII','address'=>'','taxId'=>'','serviceRate'=>'7',
+         'promptpayId'=>'','promptpayName'=>'','qrImageData'=>'','tableCount'=>'10','tablePrefix'=>'A']as$k=>$v){
+  $st->bind_param('ss',$k,$v);$st->execute();
+}
+step("ใส่ settings ตั้งต้น");
+
+$c->close();
+$hasErr=count(array_filter($log,fn($l)=>str_starts_with($l,'❌')))>0;
+?>
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAAP DII Install</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;background:#0F0A05;color:#F5EDD8;padding:32px;max-width:640px;margin:auto}h1{color:#D4A843;font-size:22px;margin-bottom:20px}.log{background:#1A1208;border-radius:12px;padding:20px 24px;margin-bottom:20px;line-height:2.4;font-size:14px;border:1px solid rgba(212,168,67,.15)}.btn{display:inline-block;padding:12px 26px;background:#D4A843;color:#0F0A05;border-radius:10px;font-weight:800;font-size:14px;text-decoration:none;margin:4px;transition:.15s}.btn:hover{background:#F5C842}.ok-box{background:rgba(67,160,71,.1);border:1px solid rgba(67,160,71,.3);border-radius:10px;padding:14px 18px;font-size:14px;color:#81C784;margin-bottom:16px;line-height:1.8}.err-box{background:rgba(229,57,53,.1);border:1px solid rgba(229,57,53,.3);border-radius:10px;padding:14px 18px;font-size:14px;color:#EF9A9A;margin-bottom:16px;line-height:1.8}.warn{background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.25);border-radius:10px;padding:14px 18px;font-size:13px;color:#EF9A9A;margin-top:16px;line-height:1.8}code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:4px}</style>
+</head><body>
+<h1>🍜 SAAP DII — Install v2</h1>
+<?php if(!$hasErr):?>
+<div class="ok-box">🎉 <strong>ติดตั้งสำเร็จ!</strong><br>สร้างตาราง 7 ตาราง + เมนู <?=count($menus)?> รายการ พร้อม options ครบ + โปรโมชัน 3 รายการ<br>พร้อมใช้งาน 🚀</div>
+<?php else:?>
+<div class="err-box">⚠️ <strong>มีบางขั้นตอนล้มเหลว</strong> — ตรวจสอบ DB_USER/DB_PASS ใน config.php</div>
+<?php endif;?>
+<div class="log"><?php foreach($log as$l)echo htmlspecialchars($l)."<br>";?></div>
+<div style="margin:16px 0">
+  <a class="btn" href="../pages/admin.html">👨‍💼 Admin</a>
+  <a class="btn" href="../pages/customer.html?table=A1">🛒 ลูกค้า A1</a>
+  <a class="btn" href="../pages/kitchen.html">👨‍🍳 ครัว</a>
+</div>
+<div class="warn">⚠️ <strong>กรุณาลบหรือเปลี่ยนชื่อ <code>install.php</code> ทันทีหลังใช้งาน</strong></div>
+</body></html>
